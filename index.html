@@ -16,7 +16,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}
 main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.eyebrow{color:var(--pink);font-weight:800;font-size:13px}.top h1{font-size:26px;margin:3px 0}.top p{margin:0;color:var(--muted);font-size:13px}.top-actions{display:flex;gap:9px}.iconbtn,.btn{border-radius:13px;padding:10px 15px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}.btn.primary{background:var(--plum);color:white;border-color:var(--plum)}.btn.soft{background:var(--pink2);color:var(--plum);border:0}
 .grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:19px;box-shadow:var(--shadow)}.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:27px;font-weight:800;margin:4px 0}.stat-foot{font-size:11px;color:var(--muted)}.two{grid-template-columns:1.3fr .7fr}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-head h3{margin:0;font-size:17px}.muted{color:var(--muted);font-size:12px}
 .progress{height:9px;background:var(--pink2);border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--plum));border-radius:20px}
-.task-list{display:grid;gap:9px}.task{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.task input{accent-color:var(--plum);width:18px;height:18px}.task .taskname{flex:1;font-size:13px;font-weight:700}.task small{display:block;color:var(--muted);font-weight:400}.tag{font-size:10px;padding:4px 9px;border-radius:30px;background:var(--mint);color:#547b69}.tag.month{background:var(--gold);color:#92733c}
+.task-list{display:grid;gap:9px}.task-parent{align-items:flex-start}.prayer-checks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}.prayer-check{display:flex;align-items:center;gap:5px;background:var(--pink2);border-radius:10px;padding:7px 5px;font-size:11px;color:var(--plum)}.prayer-check input{width:15px;height:15px;flex-shrink:0}.task{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.task input{accent-color:var(--plum);width:18px;height:18px}.task .taskname{flex:1;font-size:13px;font-weight:700}.task small{display:block;color:var(--muted);font-weight:400}.tag{font-size:10px;padding:4px 9px;border-radius:30px;background:var(--mint);color:#547b69}.tag.month{background:var(--gold);color:#92733c}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.toolbar select,.toolbar input,.field input,.field select{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);outline:none}.month-title{font-weight:800;margin-inline-start:auto}
 .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.dayname{text-align:center;color:var(--muted);font-size:11px;padding:5px}.day{min-height:78px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:7px;font-size:12px}.day.today{border:2px solid var(--pink)}.day .num{font-weight:800}.day .dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:7px}.dot{width:8px;height:8px;border-radius:50%;background:var(--pink)}.dot.done{background:#6dbb91}
 .tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--muted);font-weight:700}td strong{font-size:13px}.score{font-weight:800;color:var(--plum)}
@@ -25,7 +25,7 @@ main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex
 .modal{position:fixed;inset:0;background:#24152288;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.modal.show{display:flex}.dialog{width:min(540px,100%);background:var(--panel);border-radius:22px;padding:23px;box-shadow:0 20px 80px #0003}.dialog h2{margin:0 0 16px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .note{background:var(--pink2);padding:13px 15px;border-radius:14px;font-size:12px;line-height:1.9;margin-top:14px}.barrow{display:grid;grid-template-columns:120px 1fr 48px;gap:10px;align-items:center;margin:12px 0;font-size:12px}
 @media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{height:auto;position:relative;border-left:0;border-bottom:1px solid var(--line);padding:12px}.brand{padding:5px 8px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 12px}.side-note{display:none}main{padding:20px 14px}.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
-@media(max-width:480px){.top{align-items:flex-start}.top h1{font-size:21px}.formgrid{grid-template-columns:1fr}.day{min-height:58px;padding:5px}.dayname{font-size:9px}}
+@media(max-width:480px){.prayer-checks{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start}.top h1{font-size:21px}.formgrid{grid-template-columns:1fr}.day{min-height:58px;padding:5px}.dayname{font-size:9px}}
 </style>
 <link rel="icon" type="image/png" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#fff8fb">
 </head>
@@ -64,37 +64,75 @@ main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex
 const months=['يناير','فبراير','مارس','إبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const pages={dashboard:['لوحة التحكم','نظرة عامة على عاداتك وتقدمك'],girl:['Just A Girl','روتين العناية الشخصية'],zaka:['قد أفلح من زكاها','الطاعات ومجاهدة النفس'],step:['خطوة في الطريق إلى الله','عادات صغيرة تقرّبك إلى الله'],gpa:['GPA محاسبة النفس','التقييم الشهري للطاعات والمعاصي'],stepgpa:['GPA خطوة إلى الله','تقييم عادات صفحة خطوة إلى الله']};
 const initial=[
-['g1','تمشيط الشعر، وضع مرهم الحبوب، ترطيب الشفاه، غسل الوجه بالغسول، ترطيب الوجه','girl','daily','neutral',1],
-['g2','غسل الأسنان مرتين يوميًا','girl','daily','neutral',1],
+['g1a','تمشيط الشعر','girl','daily','neutral',1],
+['g1b','وضع مرهم الحبوب','girl','daily','neutral',1],
+['g1c','ترطيب الشفاه','girl','daily','neutral',1],
+['g1d','غسل الوجه بالغسول','girl','daily','neutral',1],
+['g1e','ترطيب الوجه','girl','daily','neutral',1],
+['g2a','غسل الأسنان صباحًا','girl','daily','neutral',1],
+['g2b','غسل الأسنان مساءً','girl','daily','neutral',1],
 ['g3','قص الأظافر مرتين في الشهر','girl','monthly','neutral',1],
 ['g4','إزالة شعر الساقين واليدين','girl','monthly','neutral',1],
 ['g5','إزالة شعر الذراع الآخر','girl','monthly','neutral',1],
 ['g6','إزالة شعر منطقة البكيني','girl','monthly','neutral',1],
 ['g7','إزالة شعر الوجه','girl','monthly','neutral',1],
-['z1','الصلاة على وقتها','zaka','daily','good',3],
-['z2','أذكار ما بعد الوضوء والصلاة','zaka','daily','good',3],
+{id:'z1',name:'الصلاة على وقتها',page:'zaka',freq:'daily',kind:'good',credits:3,children:[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']].map(([id,name])=>({id,name}))},
+['z2w','أذكار ما بعد الوضوء','zaka','daily','good',3],
+{id:'z2p',name:'أذكار ما بعد الصلاة',page:'zaka',freq:'daily',kind:'good',credits:3,children:[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']].map(([id,name])=>({id,name}))},
 ['z3','الدعاء (لديني، وقلبي، وشفائي، ودراستي، وبظهر الغيب)','zaka','daily','good',3],
-['z4','أذكار الصباح والمساء','zaka','daily','good',3],
+['z4a','أذكار الصباح','zaka','daily','good',3],
+['z4b','أذكار المساء','zaka','daily','good',3],
 ['z5','قراءة القرآن','zaka','daily','good',3],
 ['z6','قيام الليل','zaka','daily','good',3],
 ['z7','أذكار النوم','zaka','daily','good',3],
-['z8','جهاد آفات اللسان (الكذب، السب، الغيبة)','zaka','daily','avoid',3],
-['z9','جهاد أمراض القلوب (الرياء، الكبر، العجب)','zaka','daily','avoid',3],
-['z10','جهاد غض البصر','zaka','daily','avoid',3],
-['z11','جهاد سماع الغيبة، وسماع الموسيقى','zaka','daily','avoid',3],
+['z8a','مجاهدة الكذب','zaka','daily','avoid',3],
+['z8b','مجاهدة السب','zaka','daily','avoid',3],
+['z8c','مجاهدة الغيبة','zaka','daily','avoid',3],
+['z9a','مجاهدة الرياء','zaka','daily','avoid',3],
+['z9b','مجاهدة الكبر','zaka','daily','avoid',3],
+['z9c','مجاهدة العجب','zaka','daily','avoid',3],
+['z10','مجاهدة إطلاق البصر','zaka','daily','avoid',3],
+['z11a','مجاهدة سماع الغيبة','zaka','daily','avoid',3],
+['z11b','مجاهدة سماع الموسيقى','zaka','daily','avoid',3],
 ['z12','مجاهدة الالتزام بضوابط الاختلاط','zaka','daily','avoid',6],
 ['s1','صلاة السنن والرواتب','step','daily','good',18],
 ['s2','ركعتي قيام الليل','step','daily','good',3],
 ['s3','قراءة خمس صفحات يوميًا من القرآن','step','daily','good',3],
-['s4','استغفار 100 مرة، الباقيات الصالحات 100 مرة، والصلاة على النبي 100 مرة','step','daily','good',18]
-].map(x=>({id:x[0],name:x[1],page:x[2],freq:x[3],kind:x[4],credits:x[5]}));
-let state=JSON.parse(localStorage.getItem('justGirlData')||'null')||{tasks:initial,checks:{},theme:'light'};
+['s4a','الاستغفار 100 مرة','step','daily','good',6],
+['s4b','الباقيات الصالحات 100 مرة','step','daily','good',6],
+['s4c','الصلاة على النبي ﷺ 100 مرة','step','daily','good',6]
+].map(x=>Array.isArray(x)?({id:x[0],name:x[1],page:x[2],freq:x[3],kind:x[4],credits:x[5],prayer:x[6]||null}):x);
+let state=JSON.parse(localStorage.getItem('justGirlData')||'null')||{tasks:initial,checks:{},theme:'light',schemaVersion:3};
+// Upgrade older task structures while preserving all saved checkmarks.
+if(!state.schemaVersion || state.schemaVersion<3){
+ const checks=state.checks||{};
+ const oldToNew={
+  z1f:['z1','fajr'], z1d:['z1','dhuhr'], z1a:['z1','asr'], z1m:['z1','maghrib'], z1i:['z1','isha'],
+  z2f:['z2p','fajr'], z2d:['z2p','dhuhr'], z2a:['z2p','asr'], z2m:['z2p','maghrib'], z2i:['z2p','isha']
+ };
+ for(const [oldId,[parent,child]] of Object.entries(oldToNew)){
+  for(const k of Object.keys(checks)) if(k.startsWith(oldId+'_')) checks[`${parent}_${child}${k.slice(oldId.length)}`]=checks[k];
+ }
+ // Older combined records are carried into each of the five prayer evaluations.
+ for(const oldId of ['z1','z2']) for(const k of Object.keys(checks)) if(k.startsWith(oldId+'_') && checks[k]){
+  const suffix=k.slice(oldId.length); const parent=oldId==='z1'?'z1':'z2p';
+  for(const child of ['fajr','dhuhr','asr','maghrib','isha']) checks[`${parent}_${child}${suffix}`]=true;
+ }
+ const removed=new Set(['z1f','z1d','z1a','z1m','z1i','z2f','z2d','z2a','z2m','z2i','z1','z2']);
+ const retained=(state.tasks||[]).filter(t=>!removed.has(t.id));
+ const wanted=new Set(initial.map(t=>t.id));
+ const merged=[...retained.filter(t=>!wanted.has(t.id)),...initial];
+ state.tasks=merged; state.checks=checks; state.schemaVersion=3;
+ localStorage.setItem('justGirlData',JSON.stringify(state));
+}
+
 let page='dashboard',month=new Date().getMonth(),year=new Date().getFullYear(),gpaTab='good';
 function save(){localStorage.setItem('justGirlData',JSON.stringify(state))}
 function key(id,y,m,d){return `${id}_${y}_${m}_${d}`}
-function isDone(t,y=year,m=month,d=new Date().getDate()){return !!state.checks[key(t.id,y,m,d)]}
+function childDone(t,child,y=year,m=month,d=new Date().getDate()){return !!state.checks[key(t.id+'_'+child.id,y,m,d)]}
+function isDone(t,y=year,m=month,d=new Date().getDate()){return t.children?t.children.every(c=>childDone(t,c,y,m,d)):!!state.checks[key(t.id,y,m,d)]}
 function monthDays(y,m){return new Date(y,m+1,0).getDate()}
-function monthPct(t){let n=monthDays(year,month),count=0;for(let d=1;d<=n;d++)if(isDone(t,year,month,d))count++;return t.freq==='monthly'?(count?100:0):Math.round(count/n*100)}
+function monthPct(t){let n=monthDays(year,month),count=0;if(t.children){for(let d=1;d<=n;d++)for(const c of t.children)if(childDone(t,c,year,month,d))count++;return Math.round(count/(n*t.children.length)*100)}for(let d=1;d<=n;d++)if(isDone(t,year,month,d))count++;return t.freq==='monthly'?(count?100:0):Math.round(count/n*100)}
 function monthDone(t){for(let d=1;d<=monthDays(year,month);d++)if(isDone(t,year,month,d))return true;return false}
 function taskPct(t){return monthPct(t)}
 function allTasks(){return state.tasks}
@@ -102,8 +140,10 @@ function pageTasks(p){return state.tasks.filter(t=>t.page===p)}
 function mark(t,d){let k=key(t.id,year,month,d);state.checks[k]=!state.checks[k];save();render()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function pctBar(v){return `<div class="progress"><span style="width:${v}%"></span></div>`}
-function taskRow(t){let done=isDone(t);return `<div class="task"><input type="checkbox" ${done?'checked':''} onchange="markById('${t.id}',${new Date().getDate()})"><div class="taskname">${esc(t.name)}<small>${t.freq==='daily'?'يومية':'شهرية'} · ${t.credits} credits</small></div><span class="tag ${t.freq==='monthly'?'month':''}">${t.freq==='daily'?'يومي':'شهري'}</span></div>`}
+function taskRow(t){let details=t.children?`<div class="prayer-checks">${t.children.map(c=>`<label class="prayer-check"><input type="checkbox" ${childDone(t,c)?'checked':''} onchange="markChildById('${t.id}','${c.id}',${new Date().getDate()})"><span>${esc(c.name)}</span></label>`).join('')}</div><small>${t.children.filter(c=>childDone(t,c)).length} من 5 تقييمات اليوم</small>`:'';let done=isDone(t);return `<div class="task ${t.children?'task-parent':''}">${t.children?'':`<input type="checkbox" ${done?'checked':''} onchange="markById('${t.id}',${new Date().getDate()})">`}<div class="taskname">${esc(t.name)}<small>${t.freq==='daily'?'يومية':'شهرية'} · ${t.credits} credits</small>${details}</div><span class="tag ${t.freq==='monthly'?'month':''}">${t.freq==='daily'?'يومي':'شهري'}</span></div>`}
+function dailyTaskList(p,daily){return daily.map(taskRow).join('')||'<div class="empty">لا توجد مهام يومية</div>'}
 function markById(id,d){let t=state.tasks.find(x=>x.id===id);if(t)mark(t,d)}
+function markChildById(id,child,d){let k=key(id+'_'+child,year,month,d);state.checks[k]=!state.checks[k];save();render()}
 function calendar(p){let ts=pageTasks(p),first=new Date(year,month,1).getDay(),days=monthDays(year,month),cells='';['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].forEach(x=>cells+=`<div class="dayname">${x}</div>`);for(let i=0;i<first;i++)cells+='<div></div>';for(let d=1;d<=days;d++){let count=ts.filter(t=>isDone(t,year,month,d)).length;cells+=`<div class="day ${d===new Date().getDate()&&month===new Date().getMonth()&&year===new Date().getFullYear()?'today':''}"><div class="num">${d}</div><div class="dots">${ts.slice(0,14).map(t=>`<span class="dot ${isDone(t,year,month,d)?'done':''}" title="${esc(t.name)}"></span>`).join('')}</div>${count?`<small style="color:var(--muted)">${count} إنجاز</small>`:''}</div>`}return `<div class="calendar">${cells}</div>`}
 function monthPicker(){return `<div class="toolbar"><button class="btn" onclick="shiftMonth(-1)">‹</button><span class="month-title">${months[month]} ${year}</span><button class="btn" onclick="shiftMonth(1)">›</button></div>`}
 function shiftMonth(n){month+=n;if(month<0){month=11;year--}if(month>11){month=0;year++}render()}
@@ -116,7 +156,7 @@ function renderDashboard(){let tasks=state.tasks.filter(t=>t.page!=='girl'),done
 <div class="grid two"><div class="card"><div class="section-head"><h3>مهام اليوم 🤍</h3><span class="muted">${todayTasks.length} مهمة</span></div><div class="task-list">${todayTasks.slice(0,9).map(taskRow).join('')||'<div class="empty">أضيفي أول مهمة لكِ</div>'}</div></div>
 <div class="card"><div class="section-head"><h3>تقدم الصفحات</h3><span class="muted">هذا الشهر</span></div>${['girl','zaka','step'].map(p=>{let a=pageTasks(p),v=a.length?Math.round(a.reduce((s,t)=>s+taskPct(t),0)/a.length):0;return `<div style="margin:16px 0"><div class="section-head"><strong>${pages[p][0]}</strong><span class="muted">${v}%</span></div>${pctBar(v)}</div>`}).join('')}<div class="note">لا تبحثي عن الكمال؛ الاستمرار ولو بالقليل هو الأهم 🌷</div></div></div>`}
 function renderTracker(p){let ts=pageTasks(p),daily=ts.filter(t=>t.freq==='daily'),monthly=ts.filter(t=>t.freq==='monthly'),today=new Date().getDate();return `${monthPicker()}<div class="grid stats"><div class="card"><div class="stat-label">عدد المهام</div><div class="stat-value">${ts.length}</div></div><div class="card"><div class="stat-label">يومية</div><div class="stat-value">${daily.length}</div></div><div class="card"><div class="stat-label">شهرية</div><div class="stat-value">${monthly.length}</div></div><div class="card"><div class="stat-label">متوسط إنجاز الشهر</div><div class="stat-value">${ts.length?Math.round(ts.reduce((s,t)=>s+taskPct(t),0)/ts.length):0}%</div></div></div>
-<div class="grid two"><div class="card"><div class="section-head"><h3>متابعة الأيام</h3><span class="muted">اختاري اليوم لتسجيل الإنجاز</span></div>${calendar(p)}</div><div class="card"><div class="section-head"><h3>مهام اليوم</h3><span class="muted">${today} ${months[month]}</span></div><div class="task-list">${daily.map(taskRow).join('')||'<div class="empty">لا توجد مهام يومية</div>'}</div></div></div>
+<div class="grid two"><div class="card"><div class="section-head"><h3>متابعة الأيام</h3><span class="muted">اختاري اليوم لتسجيل الإنجاز</span></div>${calendar(p)}</div><div class="card"><div class="section-head"><h3>مهام اليوم</h3><span class="muted">${today} ${months[month]}</span></div><div class="task-list">${dailyTaskList(p,daily)}</div></div></div>
 <div class="card" style="margin-top:16px"><div class="section-head"><h3>المهام الشهرية</h3><span class="muted">ضعي علامة عند إتمام المهمة خلال الشهر</span></div><div class="task-list">${monthly.map(t=>`<div class="task"><input type="checkbox" ${monthDone(t)?'checked':''} onchange="markById('${t.id}',${today})"><div class="taskname">${esc(t.name)}<small>تقييم الشهر: ${taskPct(t)}%</small></div>${pctBar(taskPct(t))}<button class="iconbtn" onclick="removeTask('${t.id}')">×</button></div>`).join('')||'<div class="empty">لا توجد مهام شهرية</div>'}</div></div>`}
 function gpaRows(kind,p){let ts=state.tasks.filter(t=>t.kind===kind&&(p==='gpa'?t.page!=='step':t.page==='step'));return ts.map(t=>{let p=taskPct(t),score=(t.credits*p/100);return `<tr><td>${esc(t.name)}</td><td>${t.credits}</td><td>${p}%</td><td class="score">${score.toFixed(2)}</td><td><button class="iconbtn" onclick="editCredits('${t.id}')">تعديل</button></td></tr>`}).join('')}
 function renderGpa(p){let kind=p==='gpa'?'good':'good',title=p==='gpa'?'الطاعات والمعاصي':'عادات خطوة إلى الله';let ts=p==='gpa'?state.tasks.filter(t=>t.page!=='step'):state.tasks.filter(t=>t.page==='step');let good=ts.filter(t=>t.kind==='good'),avoid=ts.filter(t=>t.kind==='avoid'),neutral=ts.filter(t=>t.kind==='neutral');let active=p==='gpa'?gpaTab:'good';let shown=active==='good'?good:active==='avoid'?avoid:neutral;let total=shown.reduce((s,t)=>s+t.credits,0),earned=shown.reduce((s,t)=>s+t.credits*taskPct(t)/100,0);return `${monthPicker()}<div class="grid stats"><div class="card"><div class="stat-label">GPA الموزون لهذا التصنيف</div><div class="stat-value">${total?(earned/total*4).toFixed(2):'—'} <span class="muted">/ 4</span></div></div><div class="card"><div class="stat-label">Credits</div><div class="stat-value">${total}</div></div><div class="card"><div class="stat-label">النقاط المكتسبة</div><div class="stat-value">${earned.toFixed(2)}</div></div><div class="card"><div class="stat-label">الشهر</div><div class="stat-value" style="font-size:20px">${months[month]}</div></div></div>
