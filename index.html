@@ -16,7 +16,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}
 main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.eyebrow{color:var(--pink);font-weight:800;font-size:13px}.top h1{font-size:26px;margin:3px 0}.top p{margin:0;color:var(--muted);font-size:13px}.top-actions{display:flex;gap:9px}.iconbtn,.btn{border-radius:13px;padding:10px 15px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}.btn.primary{background:var(--plum);color:white;border-color:var(--plum)}.btn.soft{background:var(--pink2);color:var(--plum);border:0}
 .grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:19px;box-shadow:var(--shadow)}.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:27px;font-weight:800;margin:4px 0}.stat-foot{font-size:11px;color:var(--muted)}.two{grid-template-columns:1.3fr .7fr}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.section-head h3{margin:0;font-size:17px}.muted{color:var(--muted);font-size:12px}
 .progress{height:9px;background:var(--pink2);border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--plum));border-radius:20px}
-.task-list{display:grid;gap:9px}.task-parent{align-items:flex-start}.prayer-checks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}.prayer-check{display:flex;align-items:center;gap:5px;background:var(--pink2);border-radius:10px;padding:7px 5px;font-size:11px;color:var(--plum)}.prayer-check input{width:15px;height:15px;flex-shrink:0}.task{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.task input{accent-color:var(--plum);width:18px;height:18px}.task .taskname{flex:1;font-size:13px;font-weight:700}.task small{display:block;color:var(--muted);font-weight:400}.tag{font-size:10px;padding:4px 9px;border-radius:30px;background:var(--mint);color:#547b69}.tag.month{background:var(--gold);color:#92733c}
+.task-list{display:grid;gap:9px}.dashboard-scroll{max-height:460px;overflow-y:auto;padding:2px 4px 2px 2px;overscroll-behavior:contain}.dashboard-scroll::-webkit-scrollbar{width:6px}.dashboard-scroll::-webkit-scrollbar-thumb{background:var(--pink);border-radius:20px}.dashboard-task-card{min-width:0}.dashboard-task-card .task{align-items:flex-start}.dashboard-task-card .taskname{line-height:1.8}.dashboard-month-item{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--panel)}.dashboard-month-item .section-head{margin-bottom:8px}.dashboard-month-item .prayer-checks{grid-template-columns:repeat(auto-fit,minmax(105px,1fr));margin:8px 0}.dash-section-count{font-size:11px;color:var(--muted);font-weight:600}.dash-nav{display:flex;gap:6px;align-items:center}.dash-nav button{padding:5px 10px;border-radius:9px;background:var(--pink2);color:var(--plum)}.task-parent{align-items:flex-start}.prayer-checks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}.prayer-check{display:flex;align-items:center;gap:5px;background:var(--pink2);border-radius:10px;padding:7px 5px;font-size:11px;color:var(--plum)}.prayer-check input{width:15px;height:15px;flex-shrink:0}.task{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.task input{accent-color:var(--plum);width:18px;height:18px}.task .taskname{flex:1;font-size:13px;font-weight:700}.task small{display:block;color:var(--muted);font-weight:400}.tag{font-size:10px;padding:4px 9px;border-radius:30px;background:var(--mint);color:#547b69}.tag.month{background:var(--gold);color:#92733c}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.toolbar select,.toolbar input,.field input,.field select{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);outline:none}.month-title{font-weight:800;margin-inline-start:auto}
 .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.dayname{text-align:center;color:var(--muted);font-size:11px;padding:5px}.day{min-height:78px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:7px;font-size:12px}.day.today{border:2px solid var(--pink)}.day .num{font-weight:800}.day .dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:7px}.dot{width:8px;height:8px;border-radius:50%;background:var(--pink)}.dot.done{background:#6dbb91}
 .tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--muted);font-weight:700}td strong{font-size:13px}.score{font-weight:800;color:var(--plum)}
@@ -96,40 +96,29 @@ const initial=[
 ['z11b','مجاهدة سماع الموسيقى','zaka','daily','avoid',3],
 ['z12','مجاهدة الالتزام بضوابط الاختلاط','zaka','daily','avoid',6],
 {id:'s1',name:'صلاة السنن والرواتب',page:'step',freq:'daily',kind:'good',credits:18,children:[1,2,3,4,5,6].map(n=>({id:'pair'+n,name:`الركعتان ${n}`}))},
-['s2','ركعتي قيام الليل','step','daily','good',3],
+['s2','بر الوالدين','step','daily','good',3],
 ['s4a','الاستغفار 100 مرة','step','daily','good',6],
 {id:'s4b',name:'الباقيات الصالحات',page:'step',freq:'daily',kind:'good',credits:6,children:[['subhan','سبحان الله'],['hamd','الحمد لله'],['tahlil','لا إله إلا الله'],['takbir','الله أكبر']].map(([id,name])=>({id,name}))},
 ['s4c','الصلاة على النبي ﷺ 100 مرة','step','daily','good',6]
 ].map(x=>Array.isArray(x)?({id:x[0],name:x[1],page:x[2],freq:x[3],kind:x[4],credits:x[5],prayer:x[6]||null}):x);
 let state=JSON.parse(localStorage.getItem('justGirlData')||'null')||{tasks:initial,checks:{},theme:'light',schemaVersion:3};
-// Upgrade older task structures while preserving saved checkmarks and user-created tasks.
-if(!state.schemaVersion || state.schemaVersion<5){
+// Upgrade task definitions while preserving saved checkmarks and user-created tasks.
+if(!state.schemaVersion || state.schemaVersion<6){
  const checks=state.checks||{};
- const removedIds=new Set(['g1','g2','g1a','g1b','g1c','g1d','g1e','g2a','g2b']);
- const removedNames=new Set([
-  'أذكار الصباح والمساء',
-  'جهاد آفات اللسان (الكذب، السب، الغيبة)',
-  'جهاد أمراض القلوب (الرياء، الكبر، العجب)',
-  'جهاد سماع الغيبة، وسماع الموسيقى',
-  'تمشيط الشعر، وضع مرهم الحبوب، ترطيب الشفاه، غسل الوجه بالغسول، ترطيب الوجه',
-  'غسل الأسنان مرتين يوميا',
-  'غسل الأسنان مرتين يوميًا',
-  'قراءة خمس صفحات يوميًا من القرآن',
-  'استغفار 100 مرة، الباقيات الصالحات 100 مرة، والصلاة على النبي ﷺ 100 مرة'
- ]);
- // Carry a previously completed parent task into all its new child checkboxes.
- for(const [parent,children] of [['s1',['pair1','pair2','pair3','pair4','pair5','pair6']],['s4b',['subhan','hamd','tahlil','takbir']]]){
-  for(const k of Object.keys(checks)){
-   const m=k.match(new RegExp('^'+parent+'_(\\d{4}_\\d{1,2}_\\d{1,2})$'));
-   if(m && checks[k]) for(const child of children) checks[`${parent}_${child}_${m[1]}`]=true;
-  }
- }
- const retained=(state.tasks||[]).filter(t=>!removedIds.has(t.id)&&!removedNames.has(t.name));
+ const isOldCombined=(t)=>{
+  const n=(t.name||'').replace(/[\s،]+/g,' ');
+  return n.includes('استغفار 100 مرة') && n.includes('الباقيات الصالحات') && n.includes('الصلاة على النبي');
+ };
+ const retained=(state.tasks||[]).filter(t=>{
+  if(isOldCombined(t)) return false;
+  if(t.page==='step' && (t.name||'').includes('أذكار ما بعد الوضوء')) return false;
+  if(t.page==='step' && (t.name||'').includes('ركعتي قيام الليل')) return false;
+  return true;
+ });
  const wanted=new Set(initial.map(t=>t.id));
- const merged=[...retained.filter(t=>!wanted.has(t.id)),...initial];
- state.tasks=merged;
+ state.tasks=[...retained.filter(t=>!wanted.has(t.id)),...initial];
  state.checks=checks;
- state.schemaVersion=5;
+ state.schemaVersion=6;
  localStorage.setItem('justGirlData',JSON.stringify(state));
 }
 
@@ -157,13 +146,31 @@ function calendar(p){let ts=pageTasks(p),first=new Date(year,month,1).getDay(),d
 function monthPicker(){return `<div class="toolbar"><button class="btn" onclick="shiftMonth(-1)">‹</button><span class="month-title">${months[month]} ${year}</span><button class="btn" onclick="shiftMonth(1)">›</button></div>`}
 function shiftMonth(n){month+=n;if(month<0){month=11;year--}if(month>11){month=0;year++}render()}
 function monthlyTasks(p){return pageTasks(p).filter(t=>t.freq==='monthly')}
-function renderDashboard(){let tasks=state.tasks.filter(t=>t.page!=='girl'),done=tasks.filter(t=>isDone(t)).length,ratio=tasks.length?Math.round(done/tasks.length*100):0;let todayTasks=state.tasks.filter(t=>t.freq==='daily');return `<div class="grid stats">
-<div class="card"><div class="stat-label">إنجازات اليوم</div><div class="stat-value">${done}<span class="muted"> / ${tasks.length}</span></div><div class="stat-foot">في كل صفحات العادات</div></div>
-<div class="card"><div class="stat-label">نسبة إنجاز اليوم</div><div class="stat-value">${ratio}%</div>${pctBar(ratio)}</div>
-<div class="card"><div class="stat-label">عدد عاداتك</div><div class="stat-value">${state.tasks.length}</div><div class="stat-foot">عادات يومية وشهرية</div></div>
-<div class="card"><div class="stat-label">شهر المتابعة</div><div class="stat-value" style="font-size:20px">${months[month]}</div><div class="stat-foot">${year}</div></div></div>
-<div class="grid two"><div class="card"><div class="section-head"><h3>مهام اليوم 🤍</h3><span class="muted">${todayTasks.length} مهمة</span></div><div class="task-list">${todayTasks.slice(0,9).map(taskRow).join('')||'<div class="empty">أضيفي أول مهمة لكِ</div>'}</div></div>
-<div class="card"><div class="section-head"><h3>تقدم الصفحات</h3><span class="muted">هذا الشهر</span></div>${['girl','zaka','step'].map(p=>{let a=pageTasks(p),v=a.length?Math.round(a.reduce((s,t)=>s+taskPct(t),0)/a.length):0;return `<div style="margin:16px 0"><div class="section-head"><strong>${pages[p][0]}</strong><span class="muted">${v}%</span></div>${pctBar(v)}</div>`}).join('')}<div class="note">لا تبحثي عن الكمال؛ الاستمرار ولو بالقليل هو الأهم 🌷</div></div></div>`}
+function dashboardMonthlyRow(t){
+ let completed=t.children?t.children.filter(c=>monthlyChildDone(t,c)).length:(monthDone(t)?1:0);
+ let total=t.children?t.children.length:1;
+ let checks=t.children?`<div class="prayer-checks">${t.children.map(c=>`<label class="prayer-check"><input type="checkbox" ${monthlyChildDone(t,c)?'checked':''} onchange="markMonthlyChild('${t.id}','${c.id}')"><span>${esc(c.name)}</span></label>`).join('')}</div>`:`<label class="prayer-check"><input type="checkbox" ${monthDone(t)?'checked':''} onchange="markById('${t.id}',${new Date().getDate()})"><span>تم الإنجاز هذا الشهر</span></label>`;
+ return `<div class="dashboard-month-item"><div class="section-head"><strong>${esc(t.name)}</strong><span class="dash-section-count">${completed}/${total} · ${taskPct(t)}%</span></div>${checks}${pctBar(taskPct(t))}</div>`;
+}
+function renderDashboard(){
+ let todayTasks=state.tasks.filter(t=>t.freq==='daily');
+ let monthTasks=state.tasks.filter(t=>t.freq==='monthly');
+ let dailyDone=todayTasks.filter(t=>isDone(t)).length;
+ let dailyRatio=todayTasks.length?Math.round(dailyDone/todayTasks.length*100):0;
+ let monthDoneCount=monthTasks.filter(t=>t.children?t.children.every(c=>monthlyChildDone(t,c)):monthDone(t)).length;
+ let monthRatio=monthTasks.length?Math.round(monthTasks.reduce((sum,t)=>sum+taskPct(t),0)/monthTasks.length):0;
+ let all=state.tasks;
+ return `<div class="grid stats">
+ <div class="card"><div class="stat-label">المهام اليومية المنجزة</div><div class="stat-value">${dailyDone}<span class="muted"> / ${todayTasks.length}</span></div><div class="stat-foot">من جميع الصفحات</div></div>
+ <div class="card"><div class="stat-label">نسبة إنجاز المهام اليومية</div><div class="stat-value">${dailyRatio}%</div>${pctBar(dailyRatio)}</div>
+ <div class="card"><div class="stat-label">المهام الشهرية المكتملة</div><div class="stat-value">${monthDoneCount}<span class="muted"> / ${monthTasks.length}</span></div><div class="stat-foot">حسب عدد مرات التقييم</div></div>
+ <div class="card"><div class="stat-label">متوسط إنجاز المهام الشهرية</div><div class="stat-value">${monthRatio}%</div>${pctBar(monthRatio)}</div></div>
+ <div class="grid two">
+ <div class="card dashboard-task-card"><div class="section-head"><div><h3>كل المهام اليومية 🤍</h3><span class="dash-section-count">${todayTasks.length} مهمة · ${dailyDone} مكتملة اليوم</span></div><div class="dash-nav"><button onclick="document.getElementById('dailyDashList').scrollBy({top:-300,behavior:'smooth'})" aria-label="السابق">↑</button><button onclick="document.getElementById('dailyDashList').scrollBy({top:300,behavior:'smooth'})" aria-label="التالي">↓</button></div></div><div class="task-list dashboard-scroll" id="dailyDashList">${todayTasks.map(t=>taskRow(t)).join('')||'<div class="empty">لا توجد مهام يومية</div>'}</div></div>
+ <div class="card dashboard-task-card"><div class="section-head"><div><h3>كل المهام الشهرية 🌷</h3><span class="dash-section-count">${monthTasks.length} مهمة · ${monthDoneCount} مكتملة هذا الشهر</span></div><div class="dash-nav"><button onclick="document.getElementById('monthlyDashList').scrollBy({top:-300,behavior:'smooth'})" aria-label="السابق">↑</button><button onclick="document.getElementById('monthlyDashList').scrollBy({top:300,behavior:'smooth'})" aria-label="التالي">↓</button></div></div><div class="task-list dashboard-scroll" id="monthlyDashList">${monthTasks.map(dashboardMonthlyRow).join('')||'<div class="empty">لا توجد مهام شهرية</div>'}</div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="section-head"><h3>تقدم الصفحات</h3><span class="muted">هذا الشهر</span></div>${['girl','zaka','step'].map(p=>{let a=pageTasks(p),v=a.length?Math.round(a.reduce((s,t)=>s+taskPct(t),0)/a.length):0;return `<div style="margin:16px 0"><div class="section-head"><strong>${pages[p][0]}</strong><span class="muted">${v}%</span></div>${pctBar(v)}</div>`}).join('')}<div class="note">لا تبحثي عن الكمال؛ الاستمرار ولو بالقليل هو الأهم 🌷</div></div>`;
+}
 function renderTracker(p){let ts=pageTasks(p),daily=ts.filter(t=>t.freq==='daily'),monthly=ts.filter(t=>t.freq==='monthly'),today=new Date().getDate();return `${monthPicker()}<div class="grid stats"><div class="card"><div class="stat-label">عدد المهام</div><div class="stat-value">${ts.length}</div></div><div class="card"><div class="stat-label">يومية</div><div class="stat-value">${daily.length}</div></div><div class="card"><div class="stat-label">شهرية</div><div class="stat-value">${monthly.length}</div></div><div class="card"><div class="stat-label">متوسط إنجاز الشهر</div><div class="stat-value">${ts.length?Math.round(ts.reduce((s,t)=>s+taskPct(t),0)/ts.length):0}%</div></div></div>
 <div class="grid two"><div class="card"><div class="section-head"><h3>متابعة الأيام</h3><span class="muted">اختاري اليوم لتسجيل الإنجاز</span></div>${calendar(p)}</div><div class="card"><div class="section-head"><h3>مهام اليوم</h3><span class="muted">${today} ${months[month]}</span></div><div class="task-list">${dailyTaskList(p,daily)}</div></div></div>
 <div class="card" style="margin-top:16px"><div class="section-head"><h3>المهام الشهرية</h3><span class="muted">حددي كل مرة بعد إتمامها خلال الشهر</span></div><div class="task-list">${monthly.map(t=>`<div class="task task-parent"><div class="taskname">${esc(t.name)}<small>${t.children?`عدد المرات هذا الشهر: ${t.children.length} · ${t.children.length===2?'كل أسبوعين تقريبًا':t.children.length===5?'كل 6 أيام تقريبًا':'كل 10 أيام تقريبًا'}`:'مهمة شهرية'} · التقييم: ${taskPct(t)}%</small>${t.children?`<div class="prayer-checks">${t.children.map(c=>`<label class="prayer-check"><input type="checkbox" ${monthlyChildDone(t,c)?'checked':''} onchange="markMonthlyChild('${t.id}','${c.id}')"><span>${esc(c.name)}</span></label>`).join('')}</div>`:''}${pctBar(taskPct(t))}</div><button class="iconbtn" onclick="removeTask('${t.id}')">×</button></div>`).join('')||'<div class="empty">لا توجد مهام شهرية</div>'}</div></div>`}
