@@ -64,13 +64,6 @@ main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex
 const months=['يناير','فبراير','مارس','إبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const pages={dashboard:['لوحة التحكم','نظرة عامة على عاداتك وتقدمك'],girl:['Just A Girl','روتين العناية الشخصية'],zaka:['قد أفلح من زكاها','الطاعات ومجاهدة النفس'],step:['خطوة في الطريق إلى الله','عادات صغيرة تقرّبك إلى الله'],gpa:['GPA محاسبة النفس','التقييم الشهري للطاعات والمعاصي'],stepgpa:['GPA خطوة إلى الله','تقييم عادات صفحة خطوة إلى الله']};
 const initial=[
-['g1a','تمشيط الشعر','girl','daily','neutral',1],
-['g1b','وضع مرهم الحبوب','girl','daily','neutral',1],
-['g1c','ترطيب الشفاه','girl','daily','neutral',1],
-['g1d','غسل الوجه بالغسول','girl','daily','neutral',1],
-['g1e','ترطيب الوجه','girl','daily','neutral',1],
-['g2a','غسل الأسنان صباحًا','girl','daily','neutral',1],
-['g2b','غسل الأسنان مساءً','girl','daily','neutral',1],
 ['g3','قص الأظافر مرتين في الشهر','girl','monthly','neutral',1],
 ['g4','إزالة شعر الساقين واليدين','girl','monthly','neutral',1],
 ['g5','إزالة شعر الذراع الآخر','girl','monthly','neutral',1],
@@ -95,34 +88,40 @@ const initial=[
 ['z11a','مجاهدة سماع الغيبة','zaka','daily','avoid',3],
 ['z11b','مجاهدة سماع الموسيقى','zaka','daily','avoid',3],
 ['z12','مجاهدة الالتزام بضوابط الاختلاط','zaka','daily','avoid',6],
-['s1','صلاة السنن والرواتب','step','daily','good',18],
+{id:'s1',name:'صلاة السنن والرواتب',page:'step',freq:'daily',kind:'good',credits:18,children:[1,2,3,4,5,6].map(n=>({id:'pair'+n,name:`الركعتان ${n}`}))},
 ['s2','ركعتي قيام الليل','step','daily','good',3],
 ['s3','قراءة خمس صفحات يوميًا من القرآن','step','daily','good',3],
 ['s4a','الاستغفار 100 مرة','step','daily','good',6],
-['s4b','الباقيات الصالحات 100 مرة','step','daily','good',6],
+{id:'s4b',name:'الباقيات الصالحات',page:'step',freq:'daily',kind:'good',credits:6,children:[['subhan','سبحان الله'],['hamd','الحمد لله'],['tahlil','لا إله إلا الله'],['takbir','الله أكبر']].map(([id,name])=>({id,name}))},
 ['s4c','الصلاة على النبي ﷺ 100 مرة','step','daily','good',6]
 ].map(x=>Array.isArray(x)?({id:x[0],name:x[1],page:x[2],freq:x[3],kind:x[4],credits:x[5],prayer:x[6]||null}):x);
 let state=JSON.parse(localStorage.getItem('justGirlData')||'null')||{tasks:initial,checks:{},theme:'light',schemaVersion:3};
-// Upgrade older task structures while preserving all saved checkmarks.
-if(!state.schemaVersion || state.schemaVersion<3){
+// Upgrade older task structures while preserving saved checkmarks and user-created tasks.
+if(!state.schemaVersion || state.schemaVersion<4){
  const checks=state.checks||{};
- const oldToNew={
-  z1f:['z1','fajr'], z1d:['z1','dhuhr'], z1a:['z1','asr'], z1m:['z1','maghrib'], z1i:['z1','isha'],
-  z2f:['z2p','fajr'], z2d:['z2p','dhuhr'], z2a:['z2p','asr'], z2m:['z2p','maghrib'], z2i:['z2p','isha']
- };
- for(const [oldId,[parent,child]] of Object.entries(oldToNew)){
-  for(const k of Object.keys(checks)) if(k.startsWith(oldId+'_')) checks[`${parent}_${child}${k.slice(oldId.length)}`]=checks[k];
+ const removedIds=new Set(['g1','g2','g1a','g1b','g1c','g1d','g1e','g2a','g2b']);
+ const removedNames=new Set([
+  'أذكار الصباح والمساء',
+  'جهاد آفات اللسان (الكذب، السب، الغيبة)',
+  'جهاد أمراض القلوب (الرياء، الكبر، العجب)',
+  'جهاد سماع الغيبة، وسماع الموسيقى',
+  'تمشيط الشعر، وضع مرهم الحبوب، ترطيب الشفاه، غسل الوجه بالغسول، ترطيب الوجه',
+  'غسل الأسنان مرتين يوميا',
+  'غسل الأسنان مرتين يوميًا'
+ ]);
+ // Carry a previously completed parent task into all its new child checkboxes.
+ for(const [parent,children] of [['s1',['pair1','pair2','pair3','pair4','pair5','pair6']],['s4b',['subhan','hamd','tahlil','takbir']]]){
+  for(const k of Object.keys(checks)){
+   const m=k.match(new RegExp('^'+parent+'_(\\d{4}_\\d{1,2}_\\d{1,2})$'));
+   if(m && checks[k]) for(const child of children) checks[`${parent}_${child}_${m[1]}`]=true;
+  }
  }
- // Older combined records are carried into each of the five prayer evaluations.
- for(const oldId of ['z1','z2']) for(const k of Object.keys(checks)) if(k.startsWith(oldId+'_') && checks[k]){
-  const suffix=k.slice(oldId.length); const parent=oldId==='z1'?'z1':'z2p';
-  for(const child of ['fajr','dhuhr','asr','maghrib','isha']) checks[`${parent}_${child}${suffix}`]=true;
- }
- const removed=new Set(['z1f','z1d','z1a','z1m','z1i','z2f','z2d','z2a','z2m','z2i','z1','z2']);
- const retained=(state.tasks||[]).filter(t=>!removed.has(t.id));
+ const retained=(state.tasks||[]).filter(t=>!removedIds.has(t.id)&&!removedNames.has(t.name));
  const wanted=new Set(initial.map(t=>t.id));
  const merged=[...retained.filter(t=>!wanted.has(t.id)),...initial];
- state.tasks=merged; state.checks=checks; state.schemaVersion=3;
+ state.tasks=merged;
+ state.checks=checks;
+ state.schemaVersion=4;
  localStorage.setItem('justGirlData',JSON.stringify(state));
 }
 
@@ -140,7 +139,7 @@ function pageTasks(p){return state.tasks.filter(t=>t.page===p)}
 function mark(t,d){let k=key(t.id,year,month,d);state.checks[k]=!state.checks[k];save();render()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function pctBar(v){return `<div class="progress"><span style="width:${v}%"></span></div>`}
-function taskRow(t){let details=t.children?`<div class="prayer-checks">${t.children.map(c=>`<label class="prayer-check"><input type="checkbox" ${childDone(t,c)?'checked':''} onchange="markChildById('${t.id}','${c.id}',${new Date().getDate()})"><span>${esc(c.name)}</span></label>`).join('')}</div><small>${t.children.filter(c=>childDone(t,c)).length} من 5 تقييمات اليوم</small>`:'';let done=isDone(t);return `<div class="task ${t.children?'task-parent':''}">${t.children?'':`<input type="checkbox" ${done?'checked':''} onchange="markById('${t.id}',${new Date().getDate()})">`}<div class="taskname">${esc(t.name)}<small>${t.freq==='daily'?'يومية':'شهرية'} · ${t.credits} credits</small>${details}</div><span class="tag ${t.freq==='monthly'?'month':''}">${t.freq==='daily'?'يومي':'شهري'}</span></div>`}
+function taskRow(t){let details=t.children?`<div class="prayer-checks">${t.children.map(c=>`<label class="prayer-check"><input type="checkbox" ${childDone(t,c)?'checked':''} onchange="markChildById('${t.id}','${c.id}',${new Date().getDate()})"><span>${esc(c.name)}</span></label>`).join('')}</div><small>${t.children.filter(c=>childDone(t,c)).length} من ${t.children.length} تقييمات اليوم</small>`:'';let done=isDone(t);return `<div class="task ${t.children?'task-parent':''}">${t.children?'':`<input type="checkbox" ${done?'checked':''} onchange="markById('${t.id}',${new Date().getDate()})">`}<div class="taskname">${esc(t.name)}<small>${t.freq==='daily'?'يومية':'شهرية'} · ${t.credits} credits</small>${details}</div><span class="tag ${t.freq==='monthly'?'month':''}">${t.freq==='daily'?'يومي':'شهري'}</span></div>`}
 function dailyTaskList(p,daily){return daily.map(taskRow).join('')||'<div class="empty">لا توجد مهام يومية</div>'}
 function markById(id,d){let t=state.tasks.find(x=>x.id===id);if(t)mark(t,d)}
 function markChildById(id,child,d){let k=key(id+'_'+child,year,month,d);state.checks[k]=!state.checks[k];save();render()}
