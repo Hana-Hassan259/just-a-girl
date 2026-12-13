@@ -103,16 +103,19 @@ const initial=[
 ].map(x=>Array.isArray(x)?({id:x[0],name:x[1],page:x[2],freq:x[3],kind:x[4],credits:x[5],prayer:x[6]||null}):x);
 let state=JSON.parse(localStorage.getItem('justGirlData')||'null')||{tasks:initial,checks:{},theme:'light',schemaVersion:3};
 // Upgrade task definitions while preserving saved checkmarks and user-created tasks.
-if(!state.schemaVersion || state.schemaVersion<7){
+if(!state.schemaVersion || state.schemaVersion<8){
  const checks=state.checks||{};
  const isOldCombined=(t)=>{
   const n=(t.name||'').replace(/[\s،]+/g,' ');
   return n.includes('استغفار 100 مرة') && n.includes('الباقيات الصالحات') && n.includes('الصلاة على النبي');
  };
  const retained=(state.tasks||[]).filter(t=>{
+  const name=(t.name||'').replace(/\s+/g,' ').trim();
+  // Remove the obsolete combined post-wudu/post-prayer task wherever it was stored.
+  if(name.includes('أذكار ما بعد الوضوء والصلاة')) return false;
   if(isOldCombined(t)) return false;
-  if(t.page==='step' && (t.name||'').includes('أذكار ما بعد الوضوء')) return false;
-  if(t.page==='step' && (t.name||'').includes('ركعتي قيام الليل')) return false;
+  if(t.page==='step' && name.includes('أذكار ما بعد الوضوء')) return false;
+  if(t.page==='step' && name.includes('ركعتي قيام الليل')) return false;
   return true;
  });
  const wanted=new Set(initial.map(t=>t.id));
@@ -128,7 +131,7 @@ if(!state.schemaVersion || state.schemaVersion<7){
    });
   }
  });
- state.schemaVersion=7;
+ state.schemaVersion=8;
  localStorage.setItem('justGirlData',JSON.stringify(state));
 }
 
