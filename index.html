@@ -27,7 +27,7 @@ main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex
 @media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{height:auto;position:relative;border-left:0;border-bottom:1px solid var(--line);padding:12px}.brand{padding:5px 8px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 12px}.side-note{display:none}main{padding:20px 14px}.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
 @media(max-width:480px){.prayer-checks{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start}.top h1{font-size:21px}.formgrid{grid-template-columns:1fr}.day{min-height:58px;padding:5px}.dayname{font-size:9px}}
 .rating-options{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.rating{border:2px solid transparent;border-radius:20px;padding:7px 10px;font-size:12px;color:#503d4b}.rating.none{background:#e9e4e9}.rating.try{background:#f8e4c5}.rating.repent{background:#efd8f3}.rating.success{background:#d7efdf}.rating.selected{border-color:var(--plum);font-weight:800;box-shadow:0 0 0 1px var(--plum)}.drag-label{cursor:grab}.struggle{align-items:flex-start}.rating:focus-visible{outline:2px solid var(--plum)}
-</style>
+.dua-options{display:grid;grid-template-columns:1fr}.dua-options button{text-align:right;white-space:normal;line-height:1.7;width:100%}</style>
 <link rel="icon" type="image/png" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#fff8fb">
 </head>
 <body>
@@ -81,7 +81,7 @@ const initial=[
 {id:'z1',name:'الصلاة على وقتها',page:'zaka',freq:'daily',kind:'good',credits:3,children:[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']].map(([id,name])=>({id,name}))},
 {id:'z2w',name:'أذكار ما بعد الوضوء',page:'zaka',freq:'daily',kind:'good',credits:3,children:[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']].map(([id,name])=>({id,name}))},
 {id:'z2p',name:'أذكار ما بعد الصلاة',page:'zaka',freq:'daily',kind:'good',credits:3,children:[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']].map(([id,name])=>({id,name}))},
-['z3','دعاء المفتقر','zaka','daily','good',3],
+['z3','الدعاء والافتقار إلى الله','zaka','daily','good',3],
 ['z4a','أذكار الصباح','zaka','daily','good',3],
 ['z4b','أذكار المساء','zaka','daily','good',3],
 ['z5','قراءة القرآن','zaka','daily','good',3],
@@ -140,7 +140,7 @@ if(!state.schemaVersion || state.schemaVersion<9){
 state.ratingStart=state.ratingStart||new Date().toLocaleDateString('sv-SE');
 state.ratings=state.ratings||{};
 state.tasks=state.tasks.filter(t=>!(t.id!=='z3' && t.page==='zaka' && /^(الدعاء|دعاء المضطر|دعاء المفتقر)/.test(t.name)));
-let duaTask=state.tasks.find(t=>t.id==='z3');if(duaTask){duaTask.name='دعاء المفتقر';delete duaTask.children;}
+let duaTask=state.tasks.find(t=>t.id==='z3');if(duaTask){duaTask.name='الدعاء والافتقار إلى الله';delete duaTask.children;}
 localStorage.setItem('justGirlData',JSON.stringify(state));
 let page='dashboard',month=new Date().getMonth(),year=new Date().getFullYear(),gpaTab='good',gpaPeriod='month',gpaQuarter= Math.floor(new Date().getMonth()/3);
 function save(){localStorage.setItem('justGirlData',JSON.stringify(state))}
@@ -156,7 +156,7 @@ function excusePanel(){return `<div class="card" style="margin-bottom:16px"><div
 
 function childDone(t,child,y=year,m=month,d=new Date().getDate()){return !!state.checks[key(t.id+'_'+child.id,y,m,d)]}
 function monthlyChildDone(t,child,y=year,m=month){return !!state.checks[`month_${t.id}_${child.id}_${y}_${m}`]}
-function isDone(t,y=year,m=month,d=new Date().getDate()){if(t.kind==='avoid'&&!t.children)return dailyScore(t,y,m,d)===1;return t.children?t.children.every(c=>childDone(t,c,y,m,d)):!!state.checks[key(t.id,y,m,d)]}
+function isDone(t,y=year,m=month,d=new Date().getDate()){if(t.id==='z3'||(t.kind==='avoid'&&!t.children))return dailyScore(t,y,m,d)===1;return t.children?t.children.every(c=>childDone(t,c,y,m,d)):!!state.checks[key(t.id,y,m,d)]}
 function monthDays(y,m){return new Date(y,m+1,0).getDate()}
 function monthPct(t){return taskPeriodPct(t,new Date(year,month,1),new Date(year,month+1,0));}
 function monthDone(t){for(let d=1;d<=monthDays(year,month);d++)if(isDone(t,year,month,d))return true;return false}
@@ -169,16 +169,24 @@ function pctBar(v){return `<div class="progress"><span style="width:${v}%"></spa
 const ratingOptions=[['none','لم تُقيّم',0],['try','بحاول',0.5],['repent','ضعفت واستغفرت',1],['success','جاهدت ونجحت',1]];
 function ratingKey(t,y,m,d){return key(t.id,y,m,d)}
 function ratingValue(t,y=year,m=month,d=new Date().getDate()){return state.ratings[ratingKey(t,y,m,d)]||(state.checks[key(t.id,y,m,d)]?'success':'none');}
+const duaOptions=[['none','لم تُقيّم',0],['full','دعاء لديني وقلبي ودراستي وشفائي وللمسلمين',1],['half','دعاء المفتقر',0.5]];
+function duaValue(y=year,m=month,d=new Date().getDate()){
+ const k=key('z3',y,m,d); if(Object.prototype.hasOwnProperty.call(state.ratings,k))return state.ratings[k];
+ return state.checks[k]?(new Date(y,m,d).toLocaleDateString('sv-SE')>=state.ratingStart?'half':'full'):'none';
+}
+function setDua(v){if(!duaOptions.some(x=>x[0]===v))return;state.ratings[key('z3',year,month,new Date().getDate())]=v;let scroll=document.getElementById('dailyDashList')?.scrollTop;save();render();if(scroll!==undefined)document.getElementById('dailyDashList').scrollTop=scroll;}
+function duaRow(t){let v=duaValue();return `<div class="task struggle"><div class="taskname">${esc(t.name)} 🤍<small>${t.credits} Credits · اختاري تقييمًا واحدًا</small><div class="rating-options dua-options">${duaOptions.map(([id,label,score])=>`<button class="rating ${id==='full'?'success':id==='half'?'repent':'none'} ${v===id?'selected':''}" aria-pressed="${v===id}" onclick="setDua('${id}')">${label} · ${id==='none'?'—':score*100+'%'}</button>`).join('')}</div></div></div>`;}
 function dailyScore(t,y=year,m=month,d=new Date().getDate()){
+ if(t.id==='z3')return duaOptions.find(x=>x[0]===duaValue(y,m,d))?.[2]||0;
  if(t.kind==='avoid'&&!t.children)return ratingOptions.find(x=>x[0]===ratingValue(t,y,m,d))?.[2]||0;
  if(t.children)return t.children.filter(c=>childDone(t,c,y,m,d)).length/t.children.length;
  let checked=!!state.checks[key(t.id,y,m,d)];
- let date=new Date(y,m,d).toLocaleDateString('sv-SE');return checked?(t.id==='z3'&&date>=state.ratingStart?0.5:1):0;
+ return checked?1:0;
 }
 function setRating(id,v){let t=state.tasks.find(t=>t.id===id);if(!t||t.kind!=='avoid'||!ratingOptions.some(x=>x[0]===v))return;state.ratings[key(id,year,month,new Date().getDate())]=v;let scroll=document.getElementById('dailyDashList')?.scrollTop;save();render();if(scroll!==undefined)document.getElementById('dailyDashList').scrollTop=scroll;}
 function dropRating(e,id,v){e.preventDefault();if(e.dataTransfer.getData('text/plain')===id)setRating(id,v);}
 function struggleRow(t){let v=ratingValue(t);return `<div class="task struggle"><div class="taskname"><div draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${t.id}')" class="drag-label">⠿ ${esc(t.name)}</div><small>اسحبي المهمة إلى التقييم أو اضغطي عليه · ${t.credits} Credits</small><div class="rating-options">${ratingOptions.map(([id,label,score])=>`<button class="rating ${id} ${v===id?'selected':''}" aria-pressed="${v===id}" onclick="setRating('${t.id}','${id}')" ondragover="event.preventDefault()" ondrop="dropRating(event,'${t.id}','${id}')">${label} · ${id==='none'?'—':score*100+'%'}</button>`).join('')}</div></div></div>`;}
-function taskRow(t){if(t.kind==='avoid'&&!t.children)return struggleRow(t);if(excused(t))return `<div class="task"><div class="taskname">${esc(t.name)}<small>مستثناة بسبب العذر الشرعي</small></div><span class="tag">معفاة</span></div>`;let details=t.children?`<div class="prayer-checks">${t.children.map(c=>`<label class="prayer-check"><input type="checkbox" ${childDone(t,c)?'checked':''} onchange="markChildById('${t.id}','${c.id}',${new Date().getDate()})"><span>${esc(c.name)}</span></label>`).join('')}</div><small>${t.children.filter(c=>childDone(t,c)).length} من ${t.children.length} تقييمات اليوم</small>`:'';let done=isDone(t);return `<div class="task ${t.children?'task-parent':''}">${t.children?'':`<input type="checkbox" ${done?'checked':''} onchange="markById('${t.id}',${new Date().getDate()})">`}<div class="taskname">${esc(t.name)}<small>${t.freq==='daily'?'يومية':'شهرية'} · ${t.credits} credits${t.id==='z3'?' · نصف الدرجة عند الإنجاز':''}</small>${details}</div><span class="tag ${t.freq==='monthly'?'month':''}">${t.freq==='daily'?'يومي':'شهري'}</span></div>`}
+function taskRow(t){if(t.id==='z3')return duaRow(t);if(t.kind==='avoid'&&!t.children)return struggleRow(t);if(excused(t))return `<div class="task"><div class="taskname">${esc(t.name)}<small>مستثناة بسبب العذر الشرعي</small></div><span class="tag">معفاة</span></div>`;let details=t.children?`<div class="prayer-checks">${t.children.map(c=>`<label class="prayer-check"><input type="checkbox" ${childDone(t,c)?'checked':''} onchange="markChildById('${t.id}','${c.id}',${new Date().getDate()})"><span>${esc(c.name)}</span></label>`).join('')}</div><small>${t.children.filter(c=>childDone(t,c)).length} من ${t.children.length} تقييمات اليوم</small>`:'';let done=isDone(t);return `<div class="task ${t.children?'task-parent':''}">${t.children?'':`<input type="checkbox" ${done?'checked':''} onchange="markById('${t.id}',${new Date().getDate()})">`}<div class="taskname">${esc(t.name)}<small>${t.freq==='daily'?'يومية':'شهرية'} · ${t.credits} credits</small>${details}</div><span class="tag ${t.freq==='monthly'?'month':''}">${t.freq==='daily'?'يومي':'شهري'}</span></div>`}
 function dailyTaskList(p,daily){return daily.map(taskRow).join('')||'<div class="empty">لا توجد مهام يومية</div>'}
 function markById(id,d){let t=state.tasks.find(x=>x.id===id);if(t)mark(t,d)}
 function markChildById(id,child,d){if(excused({id},year,month,d))return;let k=key(id+'_'+child,year,month,d);state.checks[k]=!state.checks[k];save();render()}
