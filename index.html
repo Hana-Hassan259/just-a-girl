@@ -139,22 +139,31 @@ if(!state.schemaVersion || state.schemaVersion<9){
 let page='dashboard',month=new Date().getMonth(),year=new Date().getFullYear(),gpaTab='good',gpaPeriod='month',gpaQuarter= Math.floor(new Date().getMonth()/3);
 function save(){localStorage.setItem('justGirlData',JSON.stringify(state))}
 function key(id,y,m,d){return `${id}_${y}_${m}_${d}`}
+
+const excuseIds=new Set(['z1','z2w','z2p','s1','z6']);
+state.excuseDays=state.excuseDays||{};
+function dateKey(d){return key('day',d.getFullYear(),d.getMonth(),d.getDate());}
+function syncExcuse(){if(state.excuseStart){let d=new Date(state.excuseStart+'T00:00:00');let now=new Date();for(;d<=now;d.setDate(d.getDate()+1))state.excuseDays[dateKey(d)]=true;save();}}
+function excused(t,y=year,m=month,d=new Date().getDate()){return excuseIds.has(t.id)&&!!state.excuseDays[dateKey(new Date(y,m,d))];}
+function toggleExcuse(){syncExcuse();let now=new Date();if(state.excuseStart){state.excuseStart=null;delete state.excuseDays[dateKey(now)];}else{state.excuseStart=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');syncExcuse();}save();render();}
+function excusePanel(){return `<div class="card" style="margin-bottom:16px"><div class="section-head"><strong>العذر الشرعي 🌸</strong><button role="switch" aria-checked="${!!state.excuseStart}" class="btn ${state.excuseStart?'primary':'soft'}" onclick="toggleExcuse()">${state.excuseStart?'ON · مفعّل':'OFF · غير مفعّل'}</button></div><div class="muted">تُستثنى المهام المحددة من التقييم خلال أيام العذر. عند الإيقاف يعود اليوم الحالي للتقييم.</div></div>`;}
+
 function childDone(t,child,y=year,m=month,d=new Date().getDate()){return !!state.checks[key(t.id+'_'+child.id,y,m,d)]}
 function monthlyChildDone(t,child,y=year,m=month){return !!state.checks[`month_${t.id}_${child.id}_${y}_${m}`]}
 function isDone(t,y=year,m=month,d=new Date().getDate()){return t.children?t.children.every(c=>childDone(t,c,y,m,d)):!!state.checks[key(t.id,y,m,d)]}
 function monthDays(y,m){return new Date(y,m+1,0).getDate()}
-function monthPct(t){let n=monthDays(year,month),count=0;if(t.children&&t.freq==='monthly'){count=t.children.filter(c=>monthlyChildDone(t,c,year,month)).length;return Math.round(count/t.children.length*100)}if(t.children){for(let d=1;d<=n;d++)for(const c of t.children)if(childDone(t,c,year,month,d))count++;return Math.round(count/(n*t.children.length)*100)}for(let d=1;d<=n;d++)if(isDone(t,year,month,d))count++;return t.freq==='monthly'?(count?100:0):Math.round(count/n*100)}
+function monthPct(t){return taskPeriodPct(t,new Date(year,month,1),new Date(year,month+1,0));}
 function monthDone(t){for(let d=1;d<=monthDays(year,month);d++)if(isDone(t,year,month,d))return true;return false}
 function taskPct(t){return monthPct(t)}
 function allTasks(){return state.tasks}
 function pageTasks(p){return state.tasks.filter(t=>t.page===p)}
-function mark(t,d){let k=key(t.id,year,month,d);state.checks[k]=!state.checks[k];save();render()}
+function mark(t,d){if(excused(t,year,month,d))return;let k=key(t.id,year,month,d);state.checks[k]=!state.checks[k];save();render()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function pctBar(v){return `<div class="progress"><span style="width:${v}%"></span></div>`}
-function taskRow(t){let details=t.children?`<div class="prayer-checks">${t.children.map(c=>`<label class="prayer-check"><input type="checkbox" ${childDone(t,c)?'checked':''} onchange="markChildById('${t.id}','${c.id}',${new Date().getDate()})"><span>${esc(c.name)}</span></label>`).join('')}</div><small>${t.children.filter(c=>childDone(t,c)).length} من ${t.children.length} تقييمات اليوم</small>`:'';let done=isDone(t);return `<div class="task ${t.children?'task-parent':''}">${t.children?'':`<input type="checkbox" ${done?'checked':''} onchange="markById('${t.id}',${new Date().getDate()})">`}<div class="taskname">${esc(t.name)}<small>${t.freq==='daily'?'يومية':'شهرية'} · ${t.credits} credits</small>${details}</div><span class="tag ${t.freq==='monthly'?'month':''}">${t.freq==='daily'?'يومي':'شهري'}</span></div>`}
+function taskRow(t){if(excused(t))return `<div class="task"><div class="taskname">${esc(t.name)}<small>مستثناة بسبب العذر الشرعي</small></div><span class="tag">معفاة</span></div>`;let details=t.children?`<div class="prayer-checks">${t.children.map(c=>`<label class="prayer-check"><input type="checkbox" ${childDone(t,c)?'checked':''} onchange="markChildById('${t.id}','${c.id}',${new Date().getDate()})"><span>${esc(c.name)}</span></label>`).join('')}</div><small>${t.children.filter(c=>childDone(t,c)).length} من ${t.children.length} تقييمات اليوم</small>`:'';let done=isDone(t);return `<div class="task ${t.children?'task-parent':''}">${t.children?'':`<input type="checkbox" ${done?'checked':''} onchange="markById('${t.id}',${new Date().getDate()})">`}<div class="taskname">${esc(t.name)}<small>${t.freq==='daily'?'يومية':'شهرية'} · ${t.credits} credits</small>${details}</div><span class="tag ${t.freq==='monthly'?'month':''}">${t.freq==='daily'?'يومي':'شهري'}</span></div>`}
 function dailyTaskList(p,daily){return daily.map(taskRow).join('')||'<div class="empty">لا توجد مهام يومية</div>'}
 function markById(id,d){let t=state.tasks.find(x=>x.id===id);if(t)mark(t,d)}
-function markChildById(id,child,d){let k=key(id+'_'+child,year,month,d);state.checks[k]=!state.checks[k];save();render()}
+function markChildById(id,child,d){if(excused({id},year,month,d))return;let k=key(id+'_'+child,year,month,d);state.checks[k]=!state.checks[k];save();render()}
 function markMonthlyChild(id,child){let k=`month_${id}_${child}_${year}_${month}`;state.checks[k]=!state.checks[k];save();render()}
 function calendar(p){let ts=pageTasks(p),first=new Date(year,month,1).getDay(),days=monthDays(year,month),cells='';['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].forEach(x=>cells+=`<div class="dayname">${x}</div>`);for(let i=0;i<first;i++)cells+='<div></div>';for(let d=1;d<=days;d++){let count=ts.filter(t=>isDone(t,year,month,d)).length;cells+=`<div class="day ${d===new Date().getDate()&&month===new Date().getMonth()&&year===new Date().getFullYear()?'today':''}"><div class="num">${d}</div><div class="dots">${ts.slice(0,14).map(t=>`<span class="dot ${isDone(t,year,month,d)?'done':''}" title="${esc(t.name)}"></span>`).join('')}</div>${count?`<small style="color:var(--muted)">${count} إنجاز</small>`:''}</div>`}return `<div class="calendar">${cells}</div>`}
 function monthPicker(){return `<div class="toolbar"><button class="btn" onclick="shiftMonth(-1)">‹</button><span class="month-title">${months[month]} ${year}</span><button class="btn" onclick="shiftMonth(1)">›</button></div>`}
@@ -169,13 +178,13 @@ function dashboardMonthlyRow(t){
 function renderDashboard(){
  let todayTasks=state.tasks.filter(t=>t.freq==='daily');
  let monthTasks=state.tasks.filter(t=>t.freq==='monthly');
- let dailyDone=todayTasks.filter(t=>isDone(t)).length;
- let dailyRatio=todayTasks.length?Math.round(dailyDone/todayTasks.length*100):0;
+ let eligible=todayTasks.filter(t=>!excused(t)); let dailyDone=eligible.filter(t=>isDone(t)).length;
+ let dailyRatio=eligible.length?Math.round(dailyDone/eligible.length*100):0;
  let monthDoneCount=monthTasks.filter(t=>t.children?t.children.every(c=>monthlyChildDone(t,c)):monthDone(t)).length;
  let monthRatio=monthTasks.length?Math.round(monthTasks.reduce((sum,t)=>sum+taskPct(t),0)/monthTasks.length):0;
  let all=state.tasks;
- return `<div class="grid stats">
- <div class="card"><div class="stat-label">المهام اليومية المنجزة</div><div class="stat-value">${dailyDone}<span class="muted"> / ${todayTasks.length}</span></div><div class="stat-foot">من جميع الصفحات</div></div>
+ return `${excusePanel()}<div class="grid stats">
+ <div class="card"><div class="stat-label">المهام اليومية المنجزة</div><div class="stat-value">${dailyDone}<span class="muted"> / ${eligible.length}</span></div><div class="stat-foot">من جميع الصفحات</div></div>
  <div class="card"><div class="stat-label">نسبة إنجاز المهام اليومية</div><div class="stat-value">${dailyRatio}%</div>${pctBar(dailyRatio)}</div>
  <div class="card"><div class="stat-label">المهام الشهرية المكتملة</div><div class="stat-value">${monthDoneCount}<span class="muted"> / ${monthTasks.length}</span></div><div class="stat-foot">حسب عدد مرات التقييم</div></div>
  <div class="card"><div class="stat-label">متوسط إنجاز المهام الشهرية</div><div class="stat-value">${monthRatio}%</div>${pctBar(monthRatio)}</div></div>
@@ -183,9 +192,9 @@ function renderDashboard(){
  <div class="card dashboard-task-card"><div class="section-head"><div><h3>كل المهام اليومية 🤍</h3><span class="dash-section-count">${todayTasks.length} مهمة · ${dailyDone} مكتملة اليوم</span></div><div class="dash-nav"><button onclick="document.getElementById('dailyDashList').scrollBy({top:-300,behavior:'smooth'})" aria-label="السابق">↑</button><button onclick="document.getElementById('dailyDashList').scrollBy({top:300,behavior:'smooth'})" aria-label="التالي">↓</button></div></div><div class="task-list dashboard-scroll" id="dailyDashList">${todayTasks.map(t=>taskRow(t)).join('')||'<div class="empty">لا توجد مهام يومية</div>'}</div></div>
  <div class="card dashboard-task-card"><div class="section-head"><div><h3>كل المهام الشهرية 🌷</h3><span class="dash-section-count">${monthTasks.length} مهمة · ${monthDoneCount} مكتملة هذا الشهر</span></div><div class="dash-nav"><button onclick="document.getElementById('monthlyDashList').scrollBy({top:-300,behavior:'smooth'})" aria-label="السابق">↑</button><button onclick="document.getElementById('monthlyDashList').scrollBy({top:300,behavior:'smooth'})" aria-label="التالي">↓</button></div></div><div class="task-list dashboard-scroll" id="monthlyDashList">${monthTasks.map(dashboardMonthlyRow).join('')||'<div class="empty">لا توجد مهام شهرية</div>'}</div></div>
  </div>
- <div class="card" style="margin-top:16px"><div class="section-head"><h3>تقدم الصفحات</h3><span class="muted">هذا الشهر</span></div>${['girl','zaka','step'].map(p=>{let a=pageTasks(p),v=a.length?Math.round(a.reduce((s,t)=>s+taskPct(t),0)/a.length):0;return `<div style="margin:16px 0"><div class="section-head"><strong>${pages[p][0]}</strong><span class="muted">${v}%</span></div>${pctBar(v)}</div>`}).join('')}<div class="note">لا تبحثي عن الكمال؛ الاستمرار ولو بالقليل هو الأهم 🌷</div></div>`;
+ <div class="card" style="margin-top:16px"><div class="section-head"><h3>تقدم الصفحات</h3><span class="muted">هذا الشهر</span></div>${['girl','zaka','step'].map(p=>{let a=pageTasks(p).filter(t=>taskPct(t)!==null),v=a.length?Math.round(a.reduce((s,t)=>s+taskPct(t),0)/a.length):0;return `<div style="margin:16px 0"><div class="section-head"><strong>${pages[p][0]}</strong><span class="muted">${v}%</span></div>${pctBar(v)}</div>`}).join('')}<div class="note">لا تبحثي عن الكمال؛ الاستمرار ولو بالقليل هو الأهم 🌷</div></div>`;
 }
-function renderTracker(p){let ts=pageTasks(p),daily=ts.filter(t=>t.freq==='daily'),monthly=ts.filter(t=>t.freq==='monthly'),today=new Date().getDate();return `${monthPicker()}<div class="grid stats"><div class="card"><div class="stat-label">عدد المهام</div><div class="stat-value">${ts.length}</div></div><div class="card"><div class="stat-label">يومية</div><div class="stat-value">${daily.length}</div></div><div class="card"><div class="stat-label">شهرية</div><div class="stat-value">${monthly.length}</div></div><div class="card"><div class="stat-label">متوسط إنجاز الشهر</div><div class="stat-value">${ts.length?Math.round(ts.reduce((s,t)=>s+taskPct(t),0)/ts.length):0}%</div></div></div>
+function renderTracker(p){let ts=pageTasks(p),daily=ts.filter(t=>t.freq==='daily'),monthly=ts.filter(t=>t.freq==='monthly'),today=new Date().getDate();return `${monthPicker()}<div class="grid stats"><div class="card"><div class="stat-label">عدد المهام</div><div class="stat-value">${ts.length}</div></div><div class="card"><div class="stat-label">يومية</div><div class="stat-value">${daily.length}</div></div><div class="card"><div class="stat-label">شهرية</div><div class="stat-value">${monthly.length}</div></div><div class="card"><div class="stat-label">متوسط إنجاز الشهر</div><div class="stat-value">${ts.filter(t=>taskPct(t)!==null).length?Math.round(ts.reduce((s,t)=>s+(taskPct(t)||0),0)/ts.filter(t=>taskPct(t)!==null).length):0}%</div></div></div>
 <div class="grid two"><div class="card"><div class="section-head"><h3>متابعة الأيام</h3><span class="muted">اختاري اليوم لتسجيل الإنجاز</span></div>${calendar(p)}</div><div class="card"><div class="section-head"><h3>مهام اليوم</h3><span class="muted">${today} ${months[month]}</span></div><div class="task-list">${dailyTaskList(p,daily)}</div></div></div>
 <div class="card" style="margin-top:16px"><div class="section-head"><h3>المهام الشهرية</h3><span class="muted">حددي كل مرة بعد إتمامها خلال الشهر</span></div><div class="task-list">${monthly.map(t=>`<div class="task task-parent"><div class="taskname">${esc(t.name)}<small>${t.children?`عدد المرات هذا الشهر: ${t.children.length} · ${t.children.length===2?'كل أسبوعين تقريبًا':t.children.length===5?'كل 6 أيام تقريبًا':'كل 10 أيام تقريبًا'}`:'مهمة شهرية'} · التقييم: ${taskPct(t)}%</small>${t.children?`<div class="prayer-checks">${t.children.map(c=>`<label class="prayer-check"><input type="checkbox" ${monthlyChildDone(t,c)?'checked':''} onchange="markMonthlyChild('${t.id}','${c.id}')"><span>${esc(c.name)}</span></label>`).join('')}</div>`:''}${pctBar(taskPct(t))}</div><button class="iconbtn" onclick="removeTask('${t.id}')">×</button></div>`).join('')||'<div class="empty">لا توجد مهام شهرية</div>'}</div></div>`}
 function periodRange(){
@@ -209,10 +218,11 @@ function taskPeriodPct(t,start,end){
  }
  let done=0,total=0;
  for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+  if(excused(t,d.getFullYear(),d.getMonth(),d.getDate()))continue;
   if(t.children){for(const c of t.children){total++;if(childDone(t,c,d.getFullYear(),d.getMonth(),d.getDate()))done++;}}
   else {total++;if(state.checks[key(t.id,d.getFullYear(),d.getMonth(),d.getDate())])done++;}
  }
- return total?done/total*100:0;
+ return total?done/total*100:null;
 }
 function categoryTasks(category){
  if(category==='overall') return state.tasks;
@@ -222,13 +232,13 @@ function categoryTasks(category){
  if(category==='step') return state.tasks.filter(t=>t.page==='step');
  return [];
 }
-function calcGpa(tasks,start,end){let credits=0,earned=0;for(const t of tasks){let pct=taskPeriodPct(t,start,end);credits+=Number(t.credits)||0;earned+=(Number(t.credits)||0)*pct/100;}return {credits,earned,gpa:credits?earned/credits*4:0};}
+function calcGpa(tasks,start,end){let credits=0,earned=0;for(const t of tasks){let pct=taskPeriodPct(t,start,end);if(pct===null)continue;credits+=Number(t.credits)||0;earned+=(Number(t.credits)||0)*pct/100;}return {credits,earned,gpa:credits?earned/credits*4:0};}
 function setPeriod(p){gpaPeriod=p;render()}
 function shiftGpaYear(n){year+=n;render()}
 function shiftQuarter(n){gpaQuarter=(gpaQuarter+n+4)%4;render()}
 function periodControls(){return `<div class="period-controls"><button class="${gpaPeriod==='month'?'active':''}" onclick="setPeriod('month')">شهري</button><button class="${gpaPeriod==='quarter'?'active':''}" onclick="setPeriod('quarter')">ربع سنوي</button><button class="${gpaPeriod==='half'?'active':''}" onclick="setPeriod('half')">نصف سنوي</button><button class="${gpaPeriod==='year'?'active':''}" onclick="setPeriod('year')">سنوي</button></div><div class="toolbar"><button class="btn" onclick="shiftGpaYear(-1)">السنة السابقة</button><span class="month-title">${periodRange().label}</span><button class="btn" onclick="shiftGpaYear(1)">السنة التالية</button>${gpaPeriod==='quarter'?`<button class="btn" onclick="shiftQuarter(-1)">الربع السابق</button><button class="btn" onclick="shiftQuarter(1)">الربع التالي</button>`:''}</div>`}
 function overallPeriodSummary(start,end){let defs=[['الطاعات',state.tasks.filter(t=>t.kind==='good'&&t.page!=='step')],['المعاصي',state.tasks.filter(t=>t.kind==='avoid')],['العناية الشخصية',state.tasks.filter(t=>t.kind==='neutral')],['خطوة إلى الله',state.tasks.filter(t=>t.page==='step')]];let cards=defs.map(([name,tasks])=>{let x=calcGpa(tasks,start,end);return `<div class="card"><div class="stat-label">${name}</div><div class="stat-value">${tasks.length?x.gpa.toFixed(2):'—'} <span class="muted">/ 4</span></div><div class="stat-foot">${x.credits} Credits</div></div>`}).join('');let all=calcGpa(state.tasks,start,end);return `<div class="period-summary">${cards}</div><div class="card"><div class="section-head"><h3>Overall GPA · الإجمالي</h3><span class="muted">جميع التصنيفات</span></div><div class="stat-value">${all.gpa.toFixed(2)} <span class="muted">/ 4</span></div><div class="muted">${all.earned.toFixed(2)} نقطة مكتسبة من ${all.credits} Credits</div></div>`}
-function gpaRows(kind,p,start,end){let ts=state.tasks.filter(t=>t.kind===kind&&(p==='gpa'?t.page!=='step':t.page==='step'));return ts.map(t=>{let pct=taskPeriodPct(t,start,end),score=(t.credits*pct/100);return `<tr><td>${esc(t.name)}</td><td>${t.credits}</td><td>${pct.toFixed(1)}%</td><td class="score">${score.toFixed(2)}</td><td><button class="iconbtn" onclick="editCredits('${t.id}')">تعديل</button></td></tr>`}).join('')}
+function gpaRows(kind,p,start,end){let ts=state.tasks.filter(t=>t.kind===kind&&(p==='gpa'?t.page!=='step':t.page==='step'));return ts.map(t=>{let pct=taskPeriodPct(t,start,end),score=(t.credits*pct/100);return `<tr><td>${esc(t.name)}</td><td>${t.credits}</td><td>${pct===null?"معفاة":pct.toFixed(1)+"%"}</td><td class="score">${pct===null?"—":score.toFixed(2)}</td><td><button class="iconbtn" onclick="editCredits('${t.id}')">تعديل</button></td></tr>`}).join('')}
 function renderGpa(p){
  let title=p==='gpa'?'الطاعات والمعاصي والعناية الشخصية':'عادات خطوة إلى الله';
  let ts=p==='gpa'?state.tasks.filter(t=>t.page!=='step'):state.tasks.filter(t=>t.page==='step');
@@ -242,7 +252,7 @@ function renderGpa(p){
 function setGpa(k){gpaTab=k;render()}
 function editCredits(id){let t=state.tasks.find(x=>x.id===id);let v=prompt('أدخلي عدد Credits للمهمة:',t.credits);if(v!==null&&Number(v)>0){t.credits=Number(v);save();render()}}
 function removeTask(id){if(confirm('هل تريدين حذف هذه المهمة؟')){state.tasks=state.tasks.filter(t=>t.id!==id);Object.keys(state.checks).forEach(k=>{if(k.startsWith(id+'_'))delete state.checks[k]});save();render()}}
-function render(){document.body.classList.toggle('dark',state.theme==='dark');document.getElementById('themeBtn').textContent=state.theme==='dark'?'☀️':'🌙';document.getElementById('pageTitle').textContent=pages[page][0];document.getElementById('pageSub').textContent=pages[page][1];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));let v=page==='dashboard'?renderDashboard():['girl','zaka','step'].includes(page)?renderTracker(page):renderGpa(page);document.getElementById('view').innerHTML=v;document.getElementById('addBtn').style.display=['gpa','stepgpa'].includes(page)?'none':'inline-block'}
+function render(){syncExcuse();document.body.classList.toggle('dark',state.theme==='dark');document.getElementById('themeBtn').textContent=state.theme==='dark'?'☀️':'🌙';document.getElementById('pageTitle').textContent=pages[page][0];document.getElementById('pageSub').textContent=pages[page][1];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));let v=page==='dashboard'?renderDashboard():['girl','zaka','step'].includes(page)?renderTracker(page):renderGpa(page);document.getElementById('view').innerHTML=v;document.getElementById('addBtn').style.display=['gpa','stepgpa'].includes(page)?'none':'inline-block'}
 document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b){page=b.dataset.page;render()}});
 document.getElementById('themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();render()};
 document.getElementById('addBtn').onclick=()=>{document.getElementById('newStart').value=new Date().toISOString().slice(0,10);document.getElementById('newPage').value=['girl','zaka','step'].includes(page)?page:'girl';document.getElementById('modal').classList.add('show')};
