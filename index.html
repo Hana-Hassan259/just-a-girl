@@ -60,7 +60,7 @@ main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex
 </aside>
 <main>
  <header class="top"><div><div class="eyebrow">YOUR SOFT RESET ✿</div><div class="title-row"><h1 id="pageTitle">صباحك جميل 🌸</h1><button class="iconbtn" id="themeBtn" title="تغيير الوضع">🌙</button></div><p id="pageSub">تابعي تقدمك واحتفلي بكل خطوة صغيرة.</p></div><div class="top-actions"><button class="btn primary" id="addBtn">＋ مهمة جديدة</button></div></header>
- <section id="view"></section>
+ <div class="card" id="syncPanel" style="margin-bottom:12px"><strong>المزامنة الخاصة</strong><p id="syncStatus" class="muted">جاري تحميل خدمة المزامنة…</p><div class="toolbar"><button class="btn" id="syncLogin">الدخول باستخدام Google</button><button class="btn" id="syncLogout" hidden>تسجيل الخروج</button><button class="btn" id="syncBackup">نسخة احتياطية</button></div></div><section id="view"></section>
 </main>
 </div>
 <div class="modal" id="modal"><div class="dialog"><h2>إضافة مهمة جديدة ✨</h2>
@@ -395,4 +395,27 @@ render();
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error)}</script><input type="file" id="historyFile" accept=".json" hidden onchange="loadHistory(this.files[0])"><script>
 function importHistory(){document.getElementById('historyFile').click()}
 async function loadHistory(file){if(!file)return;try{const data=JSON.parse(await file.text());if(data.format!=='just-girl-history-v2')throw Error('format');let n=0;for(const field of ['checks','ratings','excuseOverrides','bonus']){if(!data[field]||typeof data[field]!=='object')throw Error('format');}if(!confirm('استبدال تقييمات الطاعات والمجاهدة المستوردة لسنة 2026؟ سيتم حفظ نسخة احتياطية محلياً.'))return;localStorage.setItem('justGirlBackupBeforeV23',JSON.stringify(state));for(const field of ['checks','ratings','excuseOverrides','bonus']){state[field] ||= {};for(const [k,v] of Object.entries(data[field])){if(!/^[a-zA-Z0-9_]+_2026_\d{1,2}_\d{1,2}$/.test(k))continue;if(!/^z(?:1|2w|2p|3|4a|4b|5|6|7|8a|8b|8c|9a|9b|9c|10|11a|11b|12)_/.test(k))continue;state[field][k]=v;n++;}}save();render();alert('تم استيراد '+n+' سجل. الخانات غير الواضحة تحتاج مراجعة منفصلة.');}catch(e){alert('تعذر قراءة ملف الاستيراد');}finally{document.getElementById('historyFile').value='';}}
+</script><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getFirestore,collection,doc,getDocsFromServer,onSnapshot,writeBatch} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+const app=initializeApp({apiKey:'AIzaSyB_el4HLTKT1P_2Svw5ldpBrd6SRrLAJjs',authDomain:'just-a-girl-455f4.firebaseapp.com',projectId:'just-a-girl-455f4',storageBucket:'just-a-girl-455f4.firebasestorage.app',messagingSenderId:'418182106050',appId:'1:418182106050:web:757cce9d0dcf92811da45b'});
+const auth=getAuth(app),db=getFirestore(app),status=document.getElementById('syncStatus'),login=document.getElementById('syncLogin'),logout=document.getElementById('syncLogout');
+const maps=['checks','ratings','excuseOverrides','bonus','weekly','birr','nightManualOverrides','excuseDays'];
+const scalars=['excusePeriods','target','ratingStart','weeklyStart','excuseMigrated','excuseStart'];
+const clone=x=>JSON.parse(JSON.stringify(x));
+function flatten(s){let out={};for(const f of maps)for(const [k,v] of Object.entries(s[f]||{}))out[f+'|'+k]=v;for(const t of s.tasks||[])out['tasks|'+t.id]=t;for(const f of scalars)if(s[f]!==undefined)out[f+'|']=s[f];return out;}
+function apply(k,v,deleted){let [f,id]=k.split('|');if(maps.includes(f)){state[f] ||= {};if(deleted)delete state[f][id];else state[f][id]=v;}else if(f==='tasks'){state.tasks=state.tasks.filter(t=>t.id!==id);if(!deleted)state.tasks.push(v);}else if(scalars.includes(f)){if(deleted)delete state[f];else state[f]=v;}}
+let baseline=flatten(state),pending=JSON.parse(localStorage.getItem('girlSyncPending')||'{}'),ref=null,ready=false,busy=false,unsub=null;
+const persist=()=>localStorage.setItem('girlSyncPending',JSON.stringify(pending));
+const originalSave=save;
+save=function(){originalSave();let next=flatten(state);for(const k of new Set([...Object.keys(baseline),...Object.keys(next)])){if(JSON.stringify(baseline[k])!==JSON.stringify(next[k]))pending[k]={key:k,deleted:!Object.hasOwn(next,k),value:next[k]??null};}baseline=next;persist();flush();};
+async function flush(){if(!ready||busy||!ref||!navigator.onLine)return;busy=true;try{while(Object.keys(pending).length){status.textContent='جاري المزامنة…';let entries=Object.entries(pending).slice(0,400),batch=writeBatch(db);for(const [k,v] of entries)batch.set(doc(ref,encodeURIComponent(k)),v);await batch.commit();for(const [k,v] of entries)if(pending[k]===v)delete pending[k];persist();}status.textContent='تمت المزامنة';}catch(e){status.textContent='تعذر المزامنة؛ البيانات محفوظة على الجهاز';}finally{busy=false;}}
+login.onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>status.textContent='تعذر تسجيل الدخول: '+e.code);
+logout.onclick=async()=>{if(Object.keys(pending).length){alert('انتظري اكتمال المزامنة أولاً');return;}await signOut(auth);};
+window.addEventListener('online',()=>{if(!ready&&auth.currentUser)connect(auth.currentUser);else flush();});
+async function connect(user){ready=false;if(unsub)unsub();ref=collection(db,'users',user.uid,'records');status.textContent='جاري قراءة البيانات…';try{let snap=await getDocsFromServer(ref);localStorage.setItem('girlSyncBackupBeforeMerge',JSON.stringify(state));let local=flatten(state),remote={};snap.forEach(d=>{let v=d.data();remote[v.key]=v;});let joined=localStorage.getItem('girlSyncJoined')===user.uid;for(const [k,v] of Object.entries(remote)){if(!pending[k]){if(!joined&&Object.hasOwn(local,k)&&JSON.stringify(local[k])!==JSON.stringify(v.value)&&!v.deleted&&maps.includes(k.split('|')[0])){if(confirm('يوجد اختلاف في تقييم '+k+'؛ هل تريدين الاحتفاظ بتقييم هذا الجهاز؟')){pending[k]={key:k,value:local[k],deleted:false};continue;}}apply(k,v.value,v.deleted);}}for(const [k,v] of Object.entries(local))if(!Object.hasOwn(remote,k)&&!pending[k])pending[k]={key:k,value:v,deleted:false};for(const [k,v] of Object.entries(pending))apply(k,v.value,v.deleted);baseline=flatten(state);originalSave();persist();localStorage.setItem('girlSyncJoined',user.uid);ready=true;render();unsub=onSnapshot(ref,s=>{if(s.metadata.hasPendingWrites)return;for(const ch of s.docChanges()){let v=ch.doc.data();if(!pending[v.key])apply(v.key,v.value,v.deleted||ch.type==='removed');}baseline=flatten(state);originalSave();render();},()=>status.textContent='الاتصال غير متاح');flush();}catch(e){status.textContent='تعذر الاتصال؛ بيانات الجهاز محفوظة';}}
+onAuthStateChanged(auth,user=>{if(unsub)unsub();ready=false;ref=null;login.hidden=!!user;logout.hidden=!user;if(!user){status.textContent='غير متصلة — حفظ محلي';return;}connect(user);});
+document.getElementById('syncBackup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='just-girl-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+
 </script></body></html>
