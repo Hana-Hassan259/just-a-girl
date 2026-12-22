@@ -206,7 +206,7 @@ function monthPct(t){return taskPeriodPct(t,new Date(year,month,1),new Date(year
 function monthDone(t){for(let d=1;d<=monthDays(year,month);d++)if(isDone(t,year,month,d))return true;return false}
 function taskPct(t){return monthPct(t)}
 function allTasks(){return state.tasks}
-function pageTasks(p){return state.tasks.filter(t=>t.page===p&&(!t.start||t.start<=iso(selectedDate)))}
+function pageTasks(p){return ordered37(state.tasks.filter(t=>t.page===p&&(!t.start||t.start<=iso(selectedDate))))}
 function mark(t,d){if(excused(t,year,month,d))return;let k=key(t.id,year,month,d);state.checks[k]=!state.checks[k];save();render()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function pctBar(v){return `<div class="progress"><span style="width:${v}%"></span></div>`}
@@ -240,7 +240,7 @@ function setWorship(id,child,v){
  const scroll=document.getElementById('dailyDashList')?.scrollTop;save();render();
  if(scroll!==undefined&&document.getElementById('dailyDashList'))document.getElementById('dailyDashList').scrollTop=scroll;
 }
-function worshipButtons(t,c){const v=worshipValue(t,c);return `<div class="rating-options worship-options">${[...worshipOptions[t.id].filter(x=>!(['z4a','z4b'].includes(t.id)&&x[0]!=='full')&&!(t.id==='z5'&&x[0]==='ikhlas')&&!(t.id==='z6'&&x[0]==='baqara')), ...(t.id==='z1'?[]:[['none',t.id==='z6'?'لم أصلِّ قيام الليل':'لم أقرأ',0]])].map(([id,label,score])=>`<button class="rating ${score===1?'success':score===0.5?'try':'none'} ${v===id?'selected':''}" aria-pressed="${v===id}" onclick="setWorship('${t.id}','${c?.id||''}','${id}')">${label} · ${score*100+'%'}</button>`).join('')}</div>`;}
+function worshipButtons(t,c){const v=worshipValue(t,c);if(['z4a','z4b'].includes(t.id)){return `<div class="rating-options worship-options">${[['full','قرأت الأذكار',100],['none','لم أقرأ',0]].map(([id,label,score])=>`<button class="rating ${id==='full'?'success':'none'} ${v===id?'selected':''}" aria-pressed="${v===id}" onclick="setWorship('${t.id}','','${id}')">${label} · ${score}%</button>`).join('')}</div>`;}return `<div class="rating-options worship-options">${[...worshipOptions[t.id].filter(x=>!(['z4a','z4b'].includes(t.id)&&x[0]!=='full')&&!(t.id==='z5'&&x[0]==='ikhlas')&&!(t.id==='z6'&&x[0]==='baqara')), ...(t.id==='z1'?[]:[['none',t.id==='z6'?'لم أصلِّ قيام الليل':'لم أقرأ',0]])].map(([id,label,score])=>`<button class="rating ${score===1?'success':score===0.5?'try':'none'} ${v===id?'selected':''}" aria-pressed="${v===id}" onclick="setWorship('${t.id}','${c?.id||''}','${id}')">${label} · ${score*100+'%'}</button>`).join('')}</div>`;}
 function worshipRow(t){return `<div class="task struggle"><div class="taskname">${esc(t.name)}<small>${t.credits} Credits · اختاري تقييمًا واحدًا لكل عبادة</small>${t.children?`<div class="worship-grid">${t.children.map(c=>`<div class="worship-unit"><strong>${esc(c.name)}</strong>${worshipButtons(t,c)}</div>`).join('')}</div>`:worshipButtons(t,null)}<small>تقييم اليوم: ${Math.round(dailyScore(t)*100)}%</small></div></div>`;}
 
 function dailyScore(t,y=year,m=month,d=selectedDay){let rv=state.ratings[key(t.id,y,m,d)];if(typeof rv==='string'&&rv.startsWith('ratio:'))return Number(rv.slice(6));
@@ -326,11 +326,11 @@ function rawTaskPeriodPct(t,start,end){if(t.start){let a=new Date(t.start+'T00:0
  return total?done/total*100:null;
 }
 function categoryTasks(category){
- if(category==='overall') return state.tasks;
- if(category==='good') return state.tasks.filter(t=>t.kind==='good');
- if(category==='avoid') return state.tasks.filter(t=>t.kind==='avoid');
+ if(category==='overall') return ordered37(state.tasks);
+ if(category==='good') return ordered37(state.tasks.filter(t=>t.kind==='good'));
+ if(category==='avoid') return ordered37(state.tasks.filter(t=>t.kind==='avoid'));
  if(category==='neutral') return state.tasks.filter(t=>t.kind==='neutral');
- if(category==='step') return state.tasks.filter(t=>t.page==='step');
+ if(category==='step') return ordered37(state.tasks.filter(t=>t.page==='step'));
  return [];
 }
 function grade(p){return [[95,'A+',4],[90,'A',4],[85,'A-',3.7],[80,'B+',3.3],[75,'B',3],[70,'B-',2.7],[65,'C+',2.3],[60,'C',2],[55,'C-',1.7],[50,'D+',1.3],[45,'D',1],[0,'F',0]].find(x=>p+1e-9>=x[0])||[0,'F',0]}
@@ -391,17 +391,18 @@ state.weeklyStart='2027-01-01';save();
 function bonusInfo(t,s,e){let n=0,den=0;for(let d=new Date(s);d<=e&&iso(d)<=iso(new Date());d.setDate(d.getDate()+1)){if(d.getFullYear()!==2026)continue;if(t.start&&iso(d)<t.start)continue;for(const c of t.children||[null]){if(unitExcused(t,c,d.getFullYear(),d.getMonth(),d.getDate()))continue;den++;n+=Number(state.bonus[key(t.id+(c?'_'+c.id:''),d.getFullYear(),d.getMonth(),d.getDate())]||0)}}return {n,den}}
 function taskPeriodPct(t,s,e){let a=monthRanges(s,e).map(([x,y])=>{let p=rawTaskPeriodPct(t,x,y);if(p===null)return null;let b=bonusInfo(t,x,y);return Math.min(100,p+(b.den?100*b.n/b.den:0))}).filter(v=>v!==null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
 
+function ordered37(tasks){const ids=['z1','z2w','z2p','z3','z4a','z4b','z5','z6','z7','s1','s2','s4a','s4b','s4c','wkKahf','wkSalat','wkLesson','z8a','z8b','z8c','z9a','z9b','z9c','z10','z11a','z11b','z12'];const rank=t=>{const i=ids.indexOf(t.id);return i<0?999:i;};return [...tasks].sort((a,b)=>rank(a)-rank(b));}
 // V36: keep the old record keys and scoring tables, and add new independent ratings.
-const boundaryCutoff36='2026-12-23';
+const boundaryCutoff36='2026-12-22';
 const boundary36=['لا تطيلي النظر','لا تستبيحي الحديث','كفّي عن المزاح','الزمي الكلفة','اجتنبي حدوث الألفة','إياكِ والخلوة','إياكِ والكلام الذي له معنيان'];
 const boundaryKey36=(i,y,m,d)=>key('z12_boundary'+i,y,m,d);
 const oldDaily36=dailyScore,oldRaw36=rawTaskPeriodPct,oldRow36=taskRow,oldHas36=hasData;
 function boundaryScore36(y,m,d){return boundary36.reduce((sum,_,i)=>sum+(ratingOptions.find(x=>x[0]===state.ratings[boundaryKey36(i,y,m,d)])?.[2]||0),0)/7;}
-dailyScore=function(t,y=year,m=month,d=selectedDay){if(t.id==='z12'&&iso(new Date(y,m,d))>=boundaryCutoff36)return boundaryScore36(y,m,d);return oldDaily36(t,y,m,d);};
+dailyScore=function(t,y=year,m=month,d=selectedDay){if(t.id==='z12'&&iso(new Date(y,m,d))>=boundaryCutoff36){if(boundary36.some((_,i)=>Object.hasOwn(state.ratings,boundaryKey36(i,y,m,d))))return boundaryScore36(y,m,d);return oldDaily36(t,y,m,d);}return oldDaily36(t,y,m,d);};
 rawTaskPeriodPct=function(t,s,e){if(t.id!=='z12')return oldRaw36(t,s,e);let n=0,v=0;for(let d=new Date(s);d<=e&&iso(d)<=iso(new Date());d.setDate(d.getDate()+1)){if(t.start&&iso(d)<t.start)continue;n++;v+=dailyScore(t,d.getFullYear(),d.getMonth(),d.getDate());}return n?v/n*100:null;};
 hasData=function(t,s,e){if(oldHas36(t,s,e))return true;if(t.id==='z12'){for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1))if(boundary36.some((_,i)=>Object.hasOwn(state.ratings,boundaryKey36(i,d.getFullYear(),d.getMonth(),d.getDate()))))return true;}return false;};
 function setBoundary36(i,v){if(i<0||i>=7||!['none','repent','success'].includes(v))return;state.ratings[boundaryKey36(i,year,month,selectedDay)]=v;save();render();}
-taskRow=function(t){let html;if(t.id==='z12'&&iso(selectedDate)>=boundaryCutoff36){html=`<div class="task struggle"><div class="taskname">ضوابط الاختلاط<small>${t.credits} Credits · تقييم مستقل لكل ضابط</small>${boundary36.map((name,i)=>`<div class="worship-unit"><strong>${name}</strong><div class="rating-options">${ratingOptions.filter(x=>x[0]!=='try').map(([id,label,score])=>`<button class="rating ${id} ${(state.ratings[boundaryKey36(i,year,month,selectedDay)]||'none')===id?'selected':''}" onclick="setBoundary36(${i},'${id}')">${label} · ${score*100}%</button>`).join('')}</div></div>`).join('')}<small>التقييم: ${Math.round(dailyScore(t)*100)}%</small></div></div>`;}else html=oldRow36(t);return html;};
+taskRow=function(t){let html;if(t.id==='z12'&&iso(selectedDate)>=boundaryCutoff36){html=`<div class="task struggle"><div class="taskname">ضوابط الاختلاط<small>${t.credits} Credits · تقييم مستقل لكل ضابط</small>${!boundary36.some((_,i)=>Object.hasOwn(state.ratings,boundaryKey36(i,year,month,selectedDay)))&&(Object.hasOwn(state.ratings,key(t.id,year,month,selectedDay))||Object.hasOwn(state.checks,key(t.id,year,month,selectedDay)))?`<div class="note">التقييم السابق محفوظ (${Math.round(oldDaily36(t)*100)}%). عند بدء التقييم الجديد يُحسب متوسط الضوابط السبعة.</div>`:''}${boundary36.map((name,i)=>`<div class="worship-unit"><strong>${name}</strong><div class="rating-options">${ratingOptions.filter(x=>x[0]!=='try').map(([id,label,score])=>`<button class="rating ${id} ${(state.ratings[boundaryKey36(i,year,month,selectedDay)]||'none')===id?'selected':''}" onclick="setBoundary36(${i},'${id}')">${label} · ${score*100}%</button>`).join('')}</div></div>`).join('')}<small>التقييم: ${Math.round(dailyScore(t)*100)}%</small></div></div>`;}else html=oldRow36(t);return html;};
 // Editing custom tasks preserves old records by retaining their keys. Changes to frequency/credits are explicit.
 function editTask36(id){let t=state.tasks.find(x=>x.id===id);if(!t||!id.startsWith('u'))return;let name=prompt('اسم المهمة',t.name);if(name===null||!name.trim())return;let f=prompt('التكرار: daily / weekly / monthly',t.freq);if(!['daily','weekly','monthly'].includes(f))return;let n=Number(prompt('عدد المرات',t.repeat||t.children?.length||1));if(!Number.isInteger(n)||n<1||n>31)return;let c=t.kind==='neutral'?careCredits(f,n):Number(prompt('Credits',t.credits));if(!Number.isFinite(c)||c<=0)return;if(!confirm('تغيير التكرار أو Credits قد يغيّر حساب الفترات السابقة لهذه المهمة. هل تريدين المتابعة؟'))return;t.name=name.trim();if(t.freq!==f||n!==(t.repeat||t.children?.length||1)){t.freq=f;delete t.repeat;let old=t.children||[];delete t.children;if(f==='weekly')t.repeat=n;else if(f==='monthly'||n>1)t.children=Array.from({length:n},(_,i)=>old[i]||{id:'repeat'+(i+1),name:'المرة '+(i+1)});}t.credits=c;save();render();}
 const oldTracker36=renderTracker;
