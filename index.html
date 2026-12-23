@@ -41,6 +41,8 @@ main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex
  .title-row{display:flex;align-items:center;gap:12px}.title-row .iconbtn{align-items:center;justify-content:center;padding:6px 10px}.period-nav{display:grid;grid-template-columns:1fr minmax(65px,1fr) 1fr;align-items:center;gap:8px;margin:8px 0;text-align:center}.period-nav strong{font-size:15px}.period-nav .btn{padding:8px 4px;font-size:12px}.day small{white-space:nowrap;font-size:10px}.day .dots{max-height:16px;overflow:hidden}.day{height:76px;min-height:0}.day small{display:block;overflow:hidden;text-overflow:ellipsis}@media(max-width:850px){.period-nav .btn{font-size:12px;min-height:40px}.day{height:60px;padding:4px}.day .dots{gap:2px;margin-top:3px;max-height:12px}.day .dot{width:5px;height:5px}.day small{font-size:9px}.top-actions:empty{display:none}.stat-value{font-size:17px}.stat-value small{font-size:12px}} 
 .dot.done{background:#6dbb91}.dot.partial{background:#e9bd70}.dot.repented{background:#b49ad8}.dot.missed{background:#e88db5}.dot.exempt{background:#bdbdbd}.calendar-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:12px;color:var(--ink)}.calendar-legend span{display:flex;align-items:center;gap:5px}.calendar-legend .dot{display:inline-block;flex-shrink:0}.day .dots{max-height:none}.day{height:auto;min-height:72px}.day .dot{flex-shrink:0}
 .title-row{flex-wrap:wrap}.title-row #addBtn{margin-inline-start:auto;font-size:12px;padding:7px 10px}.title-row #themeBtn{display:none!important}
+
+#addBtn,#modal{display:none!important}
 </style>
 <link rel="icon" type="image/png" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#fff8fb">
 </head>
@@ -445,6 +447,8 @@ render();
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error)}</script><input type="file" id="historyFile" accept=".json" hidden onchange="loadHistory(this.files[0])"><script>
 function importHistory(){document.getElementById('historyFile').click()}
 async function loadHistory(file){if(!file)return;try{const data=JSON.parse(await file.text());if(data.format!=='just-girl-history-v2')throw Error('format');let n=0;for(const field of ['checks','ratings','excuseOverrides','bonus']){if(!data[field]||typeof data[field]!=='object')throw Error('format');}if(!confirm('استبدال تقييمات الطاعات والمجاهدة المستوردة لسنة 2026؟ سيتم حفظ نسخة احتياطية محلياً.'))return;localStorage.setItem('justGirlBackupBeforeV23',JSON.stringify(state));for(const field of ['checks','ratings','excuseOverrides','bonus']){state[field] ||= {};for(const [k,v] of Object.entries(data[field])){if(!/^[a-zA-Z0-9_]+_2026_\d{1,2}_\d{1,2}$/.test(k))continue;if(!/^z(?:1|2w|2p|3|4a|4b|5|6|7|8a|8b|8c|9a|9b|9c|10|11a|11b|12)_/.test(k))continue;state[field][k]=v;n++;}}save();render();alert('تم استيراد '+n+' سجل. الخانات غير الواضحة تحتاج مراجعة منفصلة.');}catch(e){alert('تعذر قراءة ملف الاستيراد');}finally{document.getElementById('historyFile').value='';}}
+
+document.getElementById('addBtn').onclick=null;document.getElementById('saveAdd').onclick=null;document.getElementById('modal').classList.remove('show');render();
 </script><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
