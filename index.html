@@ -412,6 +412,34 @@ async function restore36(file){if(!file)return;try{let x=JSON.parse(await file.t
 document.querySelector('.title-row').append(document.getElementById('addBtn'));
 if(!localStorage.getItem('girlWelcome36')&&!Object.keys(state.checks||{}).length&&!Object.keys(state.ratings||{}).length){let w=document.createElement('div');w.className='card';w.style.marginBottom='12px';w.innerHTML='<h3>أهلًا بكِ في Just A Girl 🤍</h3><p>اختاري مهامك وسجلي تقييمك يوميًا. يمكنك ربط حساب Google للمزامنة أو المتابعة محليًا.</p><button class="btn primary">ابدئي رحلتك</button>';document.getElementById('syncPanel').before(w);w.querySelector('button').onclick=()=>{localStorage.setItem('girlWelcome36','1');w.remove();};}
 
+// Binary worship controls: keep existing rating keys and historical scoring.
+const checkboxIds38=new Set(['z3','z4a','z4b','z5']);
+const priorCheckboxRow38=taskRow;
+function setBinary38(id,checked){
+ if(!checkboxIds38.has(id))return;
+ const k=key(id,year,month,selectedDay);
+ state.ratings[k]=checked?'full':'none';
+ save();render();
+}
+taskRow=function(t){
+ if(!checkboxIds38.has(t.id))return priorCheckboxRow38(t);
+ const score=dailyScore(t);
+ return `<div class="task"><div class="taskname">${esc(t.name)}<small>${t.credits} Credits</small>${score>0&&score<1?`<small>تقييم سابق: ${Math.round(score*100)}%</small>`:''}</div><input type="checkbox" aria-label="${esc(t.name)}" ${score>=1?'checked':''} ${score>0&&score<1?'data-legacy-partial="true"':''} onchange="setBinary38('${t.id}',this.checked)"></div>`;
+};
+const priorCheckboxRender38=render;
+render=function(){priorCheckboxRender38();document.querySelectorAll('input[data-legacy-partial]').forEach(x=>x.indeterminate=true);};
+
+
+// Daily interaction mode, stored in the existing ratings map for backup and sync.
+const interactionModeKey39=(y,m,d)=>key('z12_mode',y,m,d);
+const interactionMode39=(y=year,m=month,d=selectedDay)=>state.ratings[interactionModeKey39(y,m,d)]||'normal';
+function setInteractionMode39(v){if(!['normal','none'].includes(v))return;state.ratings[interactionModeKey39(year,month,selectedDay)]=v;save();render();}
+const interactionDaily39=dailyScore,interactionRow39=taskRow,interactionRaw39=rawTaskPeriodPct,interactionHas39=hasData;
+dailyScore=function(t,y=year,m=month,d=selectedDay){return t.id==='z12'&&interactionMode39(y,m,d)==='none'?1:interactionDaily39(t,y,m,d);};
+rawTaskPeriodPct=function(t,s,e){if(t.id!=='z12')return interactionRaw39(t,s,e);let n=0,sum=0;for(let d=new Date(s);d<=e&&iso(d)<=iso(new Date());d.setDate(d.getDate()+1)){if(t.start&&iso(d)<t.start)continue;n++;sum+=dailyScore(t,d.getFullYear(),d.getMonth(),d.getDate());}return n?sum/n*100:null;};
+hasData=function(t,s,e){if(interactionHas39(t,s,e))return true;if(t.id==='z12')for(let d=new Date(s);d<=e&&iso(d)<=iso(new Date());d.setDate(d.getDate()+1)){if(Object.hasOwn(state.ratings,interactionModeKey39(d.getFullYear(),d.getMonth(),d.getDate())))return true;}return false;};
+taskRow=function(t){if(t.id!=='z12'||iso(selectedDate)<boundaryCutoff36)return interactionRow39(t);const none=interactionMode39()==='none';const selector=`<select aria-label="نمط تقييم الاختلاط" style="width:100%;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)" onchange="setInteractionMode39(this.value)"><option value="normal" ${!none?'selected':''}>تقييم عادي</option><option value="none" ${none?'selected':''}>لم أختلط اليوم</option></select>`;if(none)return `<div class="task struggle"><div class="taskname">ضوابط الاختلاط<small>${t.credits} Credits</small>${selector}<div class="note">لم أختلط اليوم · 100%</div><small>التقييم: 100%</small></div></div>`;return interactionRow39(t).replace('</small>','</small>'+selector);};
+
 render();
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(console.error)}</script><input type="file" id="historyFile" accept=".json" hidden onchange="loadHistory(this.files[0])"><script>
