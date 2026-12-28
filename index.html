@@ -43,6 +43,31 @@ main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex
 .title-row{flex-wrap:wrap}.title-row #addBtn{margin-inline-start:auto;font-size:12px;padding:7px 10px}.title-row #themeBtn{display:none!important}
 
 #addBtn,#modal{display:none!important}
+/* ZAAD V19: educational reading pages only */
+.zaad-learn-intro{padding:20px;border-radius:18px;margin-bottom:15px;background:#edf5ee;border:1px solid #dce9de;color:#365b43}
+.zaad-learn-intro.guard{background:#faf2e8;border-color:#efdfca;color:#8b633e}
+.zaad-learn-list{display:grid;gap:10px}
+.zaad-learn-item{border:1px solid var(--line);border-radius:15px;background:var(--panel);overflow:hidden}
+.zaad-learn-item summary{list-style:none;cursor:pointer;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+.zaad-learn-item summary::-webkit-details-marker{display:none}
+.zaad-learn-item summary:before{content:'+';font-size:23px;color:var(--plum);line-height:1}
+.zaad-learn-item[open] summary:before{content:'−'}
+.zaad-learn-body{padding:4px 16px 17px;line-height:1.95;border-top:1px solid var(--line)}
+.zaad-learn-quote{padding:12px 14px;border-radius:10px;background:#f0f6f1;color:#345c43;font-weight:650;margin:12px 0 4px}
+.zaad-learn-item.guard .zaad-learn-quote{background:#fbf4eb;color:#805b37}
+.zaad-learn-ref{font-size:12px;color:var(--muted);margin:0 0 10px}
+.zaad-learn-tip{padding:10px 12px;border-radius:10px;background:var(--pink2);margin-top:10px}
+.zaad-learn-tag{font-size:12px;color:var(--muted);font-weight:400}
+@media(max-width:850px){.zaad-learn-item summary{padding:14px}.zaad-learn-intro{padding:15px}}
+
+
+/* Private V41: unify learning pages with the pink theme and Arabic RTL. */
+.zaad-learn-intro,.zaad-learn-intro.guard{background:var(--pink2);border-color:var(--line);color:var(--ink);text-align:right}
+.zaad-learn-quote,.zaad-learn-item.guard .zaad-learn-quote{background:#fff0f7;color:#704a60;text-align:right}
+.zaad-learn-item,.zaad-learn-body,.zaad-learn-tip{direction:rtl;text-align:right}
+.zaad-learn-item summary{flex-direction:row-reverse;text-align:right}
+.zaad-learn-item summary span{margin-inline-start:auto}
+.zaad-learn-ref{text-align:right}
 </style>
 <link rel="icon" type="image/png" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#fff8fb">
 </head>
@@ -54,10 +79,10 @@ main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex
   <button class="active" data-page="dashboard">🏡 لوحة التحكم</button>
   <button data-page="zaka">🌷 الطاعات</button>
   <button data-page="struggle">🤍 المجاهدة</button>
-  <button data-page="girl">🧴 العناية الشخصية</button>
+  <button data-page="heart">🌿 زادُ القلوب</button>
+  <button data-page="guard">🛡 حِصنُ القلب</button>
   <button data-page="gpa">📊 GPA الطاعات</button>
   <button data-page="avoidgpa">📊 GPA المجاهدة</button>
-  <button data-page="caregpa">✨ GPA العناية الشخصية</button>
  </nav>
  <div class="side-note">«أحب الأعمال إلى الله أدومها وإن قل»<br>خطوة صغيرة كل يوم تكفي لتصنعي فرقًا 🤍</div>
 </aside>
@@ -69,9 +94,9 @@ main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex
 <div class="modal" id="modal"><div class="dialog"><h2>إضافة مهمة جديدة ✨</h2>
  <div class="formgrid">
   <div class="field"><label>اسم المهمة</label><input id="newName" placeholder="مثلاً: شرب الماء"></div>
-  <div class="field"><label>الصفحة التي ستظهر فيها</label><select id="newPage"><option value="girl">العناية الشخصية</option><option value="zaka">الطاعات</option><option value="struggle">المجاهدة</option></select></div>
+  <div class="field"><label>الصفحة التي ستظهر فيها</label><select id="newPage"><option value="zaka">الطاعات</option><option value="struggle">المجاهدة</option></select></div>
   <div class="field"><label>التكرار</label><select id="newFreq"><option value="daily">يومية</option><option value="weekly">أسبوعية</option><option value="monthly">شهرية</option></select></div>
-  <div class="field" id="repeatField"><label>عدد المرات في الفترة</label><input id="newRepeat" type="number" min="1" max="31" value="1"></div><div class="field" style="display:none"><label>نوع التقييم في GPA</label><select id="newKind"><option value="good">طاعة / إنجاز إيجابي</option><option value="avoid">مجاهدة / تجنب سلوك</option><option value="neutral">عناية شخصية</option></select></div>
+  <div class="field" id="repeatField"><label>عدد المرات في الفترة</label><input id="newRepeat" type="number" min="1" max="31" value="1"></div><div class="field" style="display:none"><label>نوع التقييم في GPA</label><select id="newKind"><option value="good">طاعة / إنجاز إيجابي</option><option value="avoid">مجاهدة / تجنب سلوك</option></select></div>
   <div class="field"><label>Credits</label><input id="newCredits" type="number" min="1" max="100" value="3"></div>
   <div class="field"><label>تاريخ البداية</label><input id="newStart" type="date"></div>
  </div>
@@ -80,7 +105,7 @@ main{padding:28px 36px;max-width:1450px;width:100%;margin:auto}.top{display:flex
 </div></div>
 <script>
 const months=['يناير','فبراير','مارس','إبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const pages={dashboard:['لوحة التحكم','نظرة عامة على عاداتك وتقدمك'],girl:['العناية الشخصية','روتين العناية الشخصية'],zaka:['الطاعات','قد أفلح من زكاها · خطوة في الطريق إلى الله'],struggle:['المجاهدة','قد أفلح من زكاها · مجاهدة النفس'],gpa:['GPA الطاعات','تقييم الطاعات'],avoidgpa:['GPA المجاهدة','تقييم المجاهدة'],caregpa:['GPA العناية الشخصية','تقييم العناية الشخصية']};
+const pages={dashboard:['لوحة التحكم','نظرة عامة على عاداتك وتقدمك'],zaka:['الطاعات','قد أفلح من زكاها · خطوة في الطريق إلى الله'],struggle:['المجاهدة','قد أفلح من زكاها · مجاهدة النفس'],heart:['زادُ القلوب','فضائل الطاعات والأذكار'],guard:['حِصنُ القلب','معرفة المعاصي وسبل اجتنابها'],gpa:['GPA الطاعات','تقييم الطاعات'],avoidgpa:['GPA المجاهدة','تقييم المجاهدة']};
 const initial=[
 ['g1a','تمشيط الشعر','girl','daily','neutral',1],
 ['g1b','وضع مرهم الحبوب','girl','daily','neutral',1],
@@ -278,13 +303,13 @@ let dashPeriod='month';
 function setDashPeriod(v){dashPeriod=v;render()}
 function dashboardGpa(){let old=gpaPeriod,q=gpaQuarter;gpaPeriod=dashPeriod;gpaQuarter=Math.floor(month/3);let r=periodRange();gpaPeriod=old;gpaQuarter=q;return `<div class="period-controls">${[['month','شهري'],['quarter','ربع سنوي'],['half','نصف سنوي'],['year','سنوي']].map(([v,n])=>`<button class="${dashPeriod===v?'active':''}" onclick="setDashPeriod('${v}')">${n}</button>`).join('')}</div><div class="muted">${r.label}</div>${overallPeriodSummary(r.start,r.end)}`}
 function oldDashboard(){
- let todayTasks=state.tasks.filter(t=>t.freq==='daily');
- let monthTasks=state.tasks.filter(t=>t.freq==='monthly');
+ let todayTasks=activeV41().filter(t=>t.freq==='daily');
+ let monthTasks=activeV41().filter(t=>t.freq==='monthly');
  let eligible=todayTasks.filter(t=>!excused(t)); let dailyDone=eligible.filter(t=>isDone(t)).length;
  let dailyRatio=eligible.length?Math.round(eligible.reduce((a,t)=>a+dailyScore(t),0)/eligible.length*100):0;
  let monthDoneCount=monthTasks.filter(t=>t.children?t.children.every(c=>monthlyChildDone(t,c)):monthDone(t)).length;
  let monthRatio=monthTasks.length?Math.round(monthTasks.reduce((sum,t)=>sum+taskPct(t),0)/monthTasks.length):0;
- let all=state.tasks;
+ let all=activeV41();
  return `${dateBar()}${excusePanel()}${dashboardGpa()}<div class="grid stats">
  <div class="card"><div class="stat-label">المهام اليومية المنجزة</div><div class="stat-value">${dailyDone}<span class="muted"> / ${eligible.length}</span></div><div class="stat-foot">من جميع الصفحات</div></div>
  <div class="card"><div class="stat-label">نسبة إنجاز المهام اليومية</div><div class="stat-value">${dailyRatio}%</div>${pctBar(dailyRatio)}</div>
@@ -294,7 +319,7 @@ function oldDashboard(){
  <div class="card dashboard-task-card"><div class="section-head"><div><h3>كل المهام اليومية 🤍</h3><span class="dash-section-count">${todayTasks.length} مهمة · ${dailyDone} مكتملة اليوم</span></div><div class="dash-nav"><button onclick="document.getElementById('dailyDashList').scrollBy({top:-300,behavior:'smooth'})" aria-label="السابق">↑</button><button onclick="document.getElementById('dailyDashList').scrollBy({top:300,behavior:'smooth'})" aria-label="التالي">↓</button></div></div><div class="task-list dashboard-scroll" id="dailyDashList">${todayTasks.map(t=>taskRow(t)).join('')||'<div class="empty">لا توجد مهام يومية</div>'}</div></div>
  <div class="card dashboard-task-card"><div class="section-head"><div><h3>كل المهام الشهرية 🌷</h3><span class="dash-section-count">${monthTasks.length} مهمة · ${monthDoneCount} مكتملة هذا الشهر</span></div><div class="dash-nav"><button onclick="document.getElementById('monthlyDashList').scrollBy({top:-300,behavior:'smooth'})" aria-label="السابق">↑</button><button onclick="document.getElementById('monthlyDashList').scrollBy({top:300,behavior:'smooth'})" aria-label="التالي">↓</button></div></div><div class="task-list dashboard-scroll" id="monthlyDashList">${monthTasks.map(dashboardMonthlyRow).join('')||'<div class="empty">لا توجد مهام شهرية</div>'}</div></div>
  </div>
- <div class="card" style="margin-top:16px"><div class="section-head"><h3>تقدم الصفحات</h3><span class="muted">هذا الشهر</span></div>${['girl','zaka','struggle'].map(p=>{let a=pageTasks(p).filter(t=>taskPct(t)!==null),v=a.length?Math.round(a.reduce((s,t)=>s+taskPct(t),0)/a.length):0;return `<div style="margin:16px 0"><div class="section-head"><strong>${pages[p][0]}</strong><span class="muted">${v}%</span></div>${pctBar(v)}</div>`}).join('')}<div class="note">لا تبحثي عن الكمال؛ الاستمرار ولو بالقليل هو الأهم 🌷</div></div>`;
+ <div class="card" style="margin-top:16px"><div class="section-head"><h3>تقدم الصفحات</h3><span class="muted">هذا الشهر</span></div>${['zaka','struggle'].map(p=>{let a=pageTasks(p).filter(t=>taskPct(t)!==null),v=a.length?Math.round(a.reduce((s,t)=>s+taskPct(t),0)/a.length):0;return `<div style="margin:16px 0"><div class="section-head"><strong>${pages[p][0]}</strong><span class="muted">${v}%</span></div>${pctBar(v)}</div>`}).join('')}<div class="note">لا تبحثي عن الكمال؛ الاستمرار ولو بالقليل هو الأهم 🌷</div></div>`;
 }
 function oldTracker(p){let ts=pageTasks(p),daily=ts.filter(t=>t.freq==='daily'),monthly=ts.filter(t=>t.freq==='monthly'),today=selectedDay;return `${dateBar()}${monthPicker()}<div class="grid stats"><div class="card"><div class="stat-label">عدد المهام</div><div class="stat-value">${ts.length}</div></div><div class="card"><div class="stat-label">يومية</div><div class="stat-value">${daily.length}</div></div><div class="card"><div class="stat-label">أسبوعية</div><div class="stat-value">${ts.filter(t=>t.freq==='weekly').length}</div></div><div class="card"><div class="stat-label">شهرية</div><div class="stat-value">${monthly.length}</div></div><div class="card"><div class="stat-label">متوسط إنجاز الشهر</div><div class="stat-value">${ts.filter(t=>taskPct(t)!==null).length?Math.round(ts.reduce((s,t)=>s+(taskPct(t)||0),0)/ts.filter(t=>taskPct(t)!==null).length):0}%</div></div></div>
 <div class="grid two"><div class="card"><div class="section-head"><h3>متابعة الأيام</h3><span class="muted">اختاري اليوم لتسجيل الإنجاز</span></div>${calendar(p)}</div><div class="card"><div class="section-head"><h3>مهام اليوم</h3><span class="muted">${today} ${months[month]}</span></div><div class="task-list">${dailyTaskList(p,daily)}</div></div></div>
@@ -328,7 +353,7 @@ function rawTaskPeriodPct(t,start,end){if(t.start){let a=new Date(t.start+'T00:0
  return total?done/total*100:null;
 }
 function categoryTasks(category){
- if(category==='overall') return ordered37(state.tasks);
+ if(category==='overall') return ordered37(activeV41());
  if(category==='good') return ordered37(state.tasks.filter(t=>t.kind==='good'));
  if(category==='avoid') return ordered37(state.tasks.filter(t=>t.kind==='avoid'));
  if(category==='neutral') return state.tasks.filter(t=>t.kind==='neutral');
@@ -344,13 +369,13 @@ function shiftGpaYear(n){year=Math.max(2026,year+n);render()}
 function shiftQuarter(n){let q=gpaQuarter+n;if(year+Math.floor(q/4)<2026)return;year+=Math.floor(q/4);gpaQuarter=(q+4)%4;render()}
 function shiftGpaMonth(n){let d=new Date(year,month+n,1);if(d.getFullYear()<2026)return;year=d.getFullYear();month=d.getMonth();render()}
 function periodControls(){let names={month:'الشهر',quarter:'الربع',half:'النصف'},n=names[gpaPeriod],action=gpaPeriod==='month'?'shiftGpaMonth': 'shiftQuarter',step=gpaPeriod==='half'?2:1;return `<div class="period-controls">${[['month','شهري'],['quarter','ربع سنوي'],['half','نصف سنوي'],['year','سنوي']].map(([v,l])=>`<button class="${gpaPeriod===v?'active':''}" onclick="setPeriod('${v}')">${l}</button>`).join('')}</div><div class="period-nav"><button class="btn" style="visibility:${year<=2026?'hidden':'visible'}" onclick="shiftGpaYear(-1)">السنة السابقة</button><strong>${year}</strong><button class="btn" onclick="shiftGpaYear(1)">السنة التالية</button></div>${n?`<div class="period-nav"><button class="btn" onclick="${action}(-${step})" style="visibility:${year===2026&&(gpaPeriod==='month'?month===0:gpaQuarter<step)?'hidden':'visible'}">${n} السابق</button><strong>${periodRange().label.replace(String(year),'').replace('·','').trim()}</strong><button class="btn" onclick="${action}(${step})">${n} التالي</button></div>`:''}`}
-function overallPeriodSummary(start,end){let defs=[['الطاعات','good'],['المجاهدة','avoid'],['العناية الشخصية','neutral']];let cards=defs.map(([name,kind])=>{let x=calcGpa(categoryTasks(kind),start,end);return `<div class="card"><div class="stat-label">${name}</div><div class="stat-value">${displayGpa(categoryTasks(kind),start,end)}</div><div class="stat-foot">${x.credits} Credits</div></div>`}).join('');let all=calcGpa(state.tasks,start,end);return `<div class="period-summary">${cards}</div><div class="card"><h3>Overall GPA · الإجمالي</h3><div class="stat-value">${displayGpa(state.tasks,start,end)}</div><div class="muted">${finalReady(state.tasks,start,end)?all.earned.toFixed(2):'—'} نقطة موزونة · ${all.credits} Credits</div></div>`}
+function overallPeriodSummary(start,end){let defs=[['الطاعات','good'],['المجاهدة','avoid']];let cards=defs.map(([name,kind])=>{let x=calcGpa(categoryTasks(kind),start,end);return `<div class="card"><div class="stat-label">${name}</div><div class="stat-value">${displayGpa(categoryTasks(kind),start,end)}</div><div class="stat-foot">${x.credits} Credits</div></div>`}).join('');let all=calcGpa(activeV41(),start,end);return `<div class="period-summary">${cards}</div><div class="card"><h3>Overall GPA · الإجمالي</h3><div class="stat-value">${displayGpa(activeV41(),start,end)}</div><div class="muted">${finalReady(state.tasks,start,end)?all.earned.toFixed(2):'—'} نقطة موزونة · ${all.credits} Credits</div></div>`}
 function renderGpa(p){let kind={gpa:'good',avoidgpa:'avoid',caregpa:'neutral'}[p],ts=categoryTasks(kind),{start,end,label}=periodRange(),total=calcGpa(ts,start,end),showBonus=start.getFullYear()===2026;return `${periodControls()}<div class="grid stats"><div class="card"><div class="stat-label">GPA الموزون</div><div class="stat-value">${displayGpa(ts,start,end)}</div></div><div class="card">Credits<div class="stat-value">${total.credits}</div></div><div class="card">النقاط المكتسبة<div class="stat-value">${finalReady(ts,start,end)?total.earned.toFixed(2):'—'}</div></div><div class="card">الفترة<div>${label}</div></div></div><div class="card"><h3>${pages[p][0]}</h3><div class="tablewrap"><table><thead><tr><th>المهمة</th><th>Credits</th>${showBonus?'<th>قبل الجبر</th><th>نقاط الجبر</th>':''}<th>نسبة الإنجاز</th><th>التقدير الشهري</th><th>GPA / 4</th><th>النقاط الموزونة</th><th>تعديل</th></tr></thead><tbody>${ts.filter(t=>taskPeriodPct(t,start,end)!==null).map(t=>{let pct=taskPeriodPct(t,start,end);return `<tr><td>${esc(t.name)}</td><td>${t.credits}</td>${showBonus?`<td>${rawTaskPeriodPct(t,start,end)?.toFixed(1)??'—'}%</td><td>${bonusInfo(t,start,end).n.toFixed(1)}</td>`:''}<td>${pct===null?'—':pct.toFixed(1)+'%'}</td><td>${!finalReady([t],start,end)||pct===null?'—':gpaPeriod==='month'?grade(pct)[1]:'—'}</td><td>${!finalReady([t],start,end)?"—":taskGrade(t,start,end)?.toFixed(2)??'—'}</td><td>${!finalReady([t],start,end)||taskGrade(t,start,end)===null?'—':(t.credits*taskGrade(t,start,end)).toFixed(2)}</td><td>${kind==='neutral'?'تلقائي':`<button class="iconbtn" onclick="editCredits('${t.id}')">تعديل</button>`}</td></tr>`}).join('')}</tbody></table></div><div class="note">مؤشر للمتابعة الشخصية وليس مقياسًا للأجر. ${kind==='neutral'?'اليومية 3 Credits، الشهرية أقل من 3 مرات: 2، ثلاث مرات: 3، أكثر من 3: 4.':''}</div></div>`}
 function setGpa(k){gpaTab=k;render()}
 function editCredits(id){let t=state.tasks.find(x=>x.id===id);let v=prompt('أدخلي عدد Credits للمهمة:',t.credits);if(v!==null&&Number(v)>0){t.credits=Number(v);save();render()}}
 function removeTask(id){if(confirm('هل تريدين حذف هذه المهمة؟')){state.tasks=state.tasks.filter(t=>t.id!==id);Object.keys(state.checks).forEach(k=>{if(k.startsWith(id+'_'))delete state.checks[k]});save();render()}}
-function render(){syncExcuse();document.body.classList.remove('dark');document.getElementById('themeBtn').textContent=state.theme==='dark'?'☀️':'🌙';document.getElementById('pageTitle').textContent=pages[page][0];document.getElementById('pageSub').textContent=pages[page][1];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));let v=page==='dashboard'?renderDashboard():['girl','zaka','struggle'].includes(page)?renderTracker(page):renderGpa(page);document.getElementById('view').innerHTML=v;document.getElementById('themeBtn').style.display='none';document.getElementById('addBtn').style.display=page==='dashboard'?'inline-block':'none'}
-document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b){page=b.dataset.page;if(!['gpa','avoidgpa','caregpa'].includes(page)){month=selectedDate.getMonth();year=selectedDate.getFullYear();}render()}});
+function render(){syncExcuse();document.body.classList.remove('dark');document.getElementById('themeBtn').textContent=state.theme==='dark'?'☀️':'🌙';document.getElementById('pageTitle').textContent=pages[page][0];document.getElementById('pageSub').textContent=pages[page][1];document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));let v=page==='dashboard'?renderDashboard():['zaka','struggle'].includes(page)?renderTracker(page):renderGpa(page);document.getElementById('view').innerHTML=v;document.getElementById('themeBtn').style.display='none';document.getElementById('addBtn').style.display=page==='dashboard'?'inline-block':'none'}
+document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b){page=b.dataset.page;if(!['gpa','avoidgpa'].includes(page)){month=selectedDate.getMonth();year=selectedDate.getFullYear();}render()}});
 document.getElementById('themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();render()};
 document.getElementById('addBtn').onclick=()=>{document.getElementById('newStart').value=new Date().toISOString().slice(0,10);document.getElementById('newPage').value=['girl','zaka','struggle'].includes(page)?page:'girl';document.getElementById('modal').classList.add('show')};
 document.getElementById('cancelAdd').onclick=()=>document.getElementById('modal').classList.remove('show');
@@ -372,7 +397,7 @@ const birrOptions=['مساعدة في أعمال المنزل','جبر خاطر'
 function birrRow(t){let k=key('s2',year,month,selectedDay),v=state.birr[k]||{items:[],other:''};return `<div class="task"><div class="taskname">بر الوالدين 🤍<small>اختاري صورة أو أكثر من البر · ${t.credits} Credits</small><div class="toolbar"><select id="birrSelect"><option value="">اختاري نوع البر</option>${birrOptions.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select><button class="btn soft" onclick="addBirr()">إضافة</button></div>${v.items.map(i=>`<div class="note">${birrOptions[i]} <button class="btn" onclick="removeBirr(${i})">×</button></div>`).join('')}${v.items.includes(3)?`<textarea id="birrOther" placeholder="اكتبي نوع البر" onchange="saveBirrOther(this.value)">${esc(v.other)}</textarea>`:''}<small>${state.checks[k]?'100%':'لم تُقيّم'}</small><button class="btn" onclick="clearBirr()">إلغاء التقييم</button></div></div>`}
 function birrEdit(fn){let k=key('s2',year,month,selectedDay),v=state.birr[k]||{items:[],other:''};fn(v);state.birr[k]=v;state.checks[k]=v.items.some(i=>i!==3)||v.items.includes(3)&&!!v.other.trim();save();render()}
 function addBirr(){let v=document.getElementById('birrSelect').value;if(v!=='')birrEdit(x=>{if(!x.items.includes(+v))x.items.push(+v)})}function removeBirr(i){birrEdit(x=>x.items=x.items.filter(j=>j!==i))}function saveBirrOther(v){birrEdit(x=>x.other=v)}function clearBirr(){birrEdit(x=>{x.items=[];x.other=''})}
-const defs=[['good','الطاعات','#d68aaf'],['avoid','المجاهدة','#a18bc8'],...(pages.girl?[['neutral','العناية الشخصية','#6eae91']]:[])];
+const defs=[['good','الطاعات','#d68aaf'],['avoid','المجاهدة','#a18bc8']];
 function hasData(t,s,e){if(t.freq==='weekly')return weeksIn(s,e,t).some(d=>Object.hasOwn(state.weekly,t.id+'_'+iso(d)));for(let d=new Date(s);d<=e&&d<=new Date();d.setDate(d.getDate()+1)){let y=d.getFullYear(),m=d.getMonth(),n=d.getDate();if(t.freq==='monthly'){if((t.children||[]).some(c=>Object.hasOwn(state.checks,`month_${t.id}_${c.id}_${y}_${m}`)))return true;}else if((t.children||[null]).some(c=>{let k=key(t.id+(c?'_'+c.id:''),y,m,n);return Object.hasOwn(state.checks,k)||Object.hasOwn(state.ratings,k)}))return true}return false}
 function dataGpa(ts,s,e){return ts.some(t=>hasData(t,s,e))?calcGpa(ts,s,e).gpa:null}
 function setTarget(v){state.target=Math.max(1,Math.min(100,Number(v)||90));save();render()}
@@ -380,7 +405,7 @@ function chartBars(kind,s,e,low=false){let a=categoryTasks(kind).filter(t=>hasDa
 function finalReady(ts,s,e){return iso(e)<iso(new Date())&&ts.some(t=>hasData(t,s,e)&&taskPeriodPct(t,s,e)!==null)}
 function displayGpa(ts,s,e){let p=progressPct(ts,s,e);if(p===null)return '—';if(!finalReady(ts,s,e))return p.toFixed(1)+'% · قيد التقييم';let a=calcGpa(ts,s,e);return a.credits?a.gpa.toFixed(2)+' / 4':'—'}
 function progressPct(ts,s,e){if(!ts.some(t=>hasData(t,s,e)&&taskPeriodPct(t,s,e)!==null))return null;let n=0,c=0;for(const t of ts){let p=taskPeriodPct(t,s,e);if(p!==null){n+=p*t.credits;c+=t.credits}}return c?n/c:null}
-function newDashboard(){let {start:s,end:e,label}=periodRange(),all=dataGpa(state.tasks,s,e),target=state.target||90,pct=progressPct(state.tasks,s,e),ratio=pct===null?0:Math.min(100,pct/target*100),span={month:1,quarter:3,half:6,year:12}[gpaPeriod],ps=new Date(s.getFullYear(),s.getMonth()-span,1),pe=new Date(s.getFullYear(),s.getMonth(),0);return `${periodControls()}<div class="grid stats">${[...defs,['overall','الإجمالي','#c47c9f']].map(([k,n,c])=>{let ts=categoryTasks(k),v=dataGpa(ts,s,e),old=dataGpa(ts,ps,pe);return `<div class="card"><div class="stat-label">${n}</div><div class="stat-value" style="color:${c}">${displayGpa(ts,s,e)}</div><small>${!finalReady(ts,s,e)||!finalReady(ts,ps,pe)||v===null||old===null?'لا توجد مقارنة نهائية كافية':((v-old)>=0?'+':'')+(v-old).toFixed(2)+' مقارنة بالفترة السابقة'}</small></div>`}).join('')}</div>${excuseAccordion()}<div class="grid two"><div class="card"><h3>هدفك الشخصي</h3><svg class="goal-gauge" viewBox="0 0 260 145" style="width:100%"><path d="M30 120 A100 100 0 0 1 230 120" fill="none" stroke="currentColor" opacity=".12" stroke-width="18"/><path d="M30 120 A100 100 0 0 1 230 120" fill="none" stroke="#d68aaf" stroke-width="18" pathLength="100" stroke-dasharray="${ratio} 100"/><text x="130" y="105" text-anchor="middle" fill="currentColor" font-size="26">${pct===null?'—':Math.round(pct/target*100)+'%'}</text></svg><p>الإنجاز ${pct===null?'—':pct.toFixed(1)+'%'} · الهدف ${target}%</p><label>تعديل الهدف <input type="range" min="1" max="100" value="${target}" onchange="setTarget(this.value)"></label></div><div class="card"><h3>أعلى 5 طاعات</h3>${chartBars('good',s,e)}</div><div class="card"><h3>أعلى 5 مجاهدات</h3>${chartBars('avoid',s,e)}</div></div><div class="note">كل خطوة لها قيمة. هذه الأرقام للمتابعة الشخصية وليست مقياسًا للأجر.</div>`}
+function newDashboard(){let {start:s,end:e,label}=periodRange(),all=dataGpa(activeV41(),s,e),target=state.target||90,pct=progressPct(activeV41(),s,e),ratio=pct===null?0:Math.min(100,pct/target*100),span={month:1,quarter:3,half:6,year:12}[gpaPeriod],ps=new Date(s.getFullYear(),s.getMonth()-span,1),pe=new Date(s.getFullYear(),s.getMonth(),0);return `${periodControls()}<div class="grid stats">${[...defs,['overall','الإجمالي','#c47c9f']].map(([k,n,c])=>{let ts=categoryTasks(k),v=dataGpa(ts,s,e),old=dataGpa(ts,ps,pe);return `<div class="card"><div class="stat-label">${n}</div><div class="stat-value" style="color:${c}">${displayGpa(ts,s,e)}</div><small>${!finalReady(ts,s,e)||!finalReady(ts,ps,pe)||v===null||old===null?'لا توجد مقارنة نهائية كافية':((v-old)>=0?'+':'')+(v-old).toFixed(2)+' مقارنة بالفترة السابقة'}</small></div>`}).join('')}</div>${excuseAccordion()}<div class="grid two"><div class="card"><h3>هدفك الشخصي</h3><svg class="goal-gauge" viewBox="0 0 260 145" style="width:100%"><path d="M30 120 A100 100 0 0 1 230 120" fill="none" stroke="currentColor" opacity=".12" stroke-width="18"/><path d="M30 120 A100 100 0 0 1 230 120" fill="none" stroke="#d68aaf" stroke-width="18" pathLength="100" stroke-dasharray="${ratio} 100"/><text x="130" y="105" text-anchor="middle" fill="currentColor" font-size="26">${pct===null?'—':Math.round(pct/target*100)+'%'}</text></svg><p>الإنجاز ${pct===null?'—':pct.toFixed(1)+'%'} · الهدف ${target}%</p><label>تعديل الهدف <input type="range" min="1" max="100" value="${target}" onchange="setTarget(this.value)"></label></div><div class="card"><h3>أعلى 5 طاعات</h3>${chartBars('good',s,e)}</div><div class="card"><h3>أعلى 5 مجاهدات</h3>${chartBars('avoid',s,e)}</div></div><div class="note">كل خطوة لها قيمة. هذه الأرقام للمتابعة الشخصية وليست مقياسًا للأجر.</div>`}
 
 let excuseOpen=false;
 function excuseAccordion(){return `<details class="excuse-accordion" ${excuseOpen?'open':''} ontoggle="excuseOpen=this.open"><summary>إدارة العذر الشرعي 🌸</summary>${excusePanel()}</details>`;}
@@ -486,4 +511,109 @@ document.getElementById('syncRetry').onclick=()=>{if(!busy&&!connecting&&auth.cu
 onAuthStateChanged(auth,user=>{clearTimeout(timer);clearTimeout(reconnectTimer);if(unsub)unsub();ready=false;ref=null;login.hidden=!!user;logout.hidden=!user;if(!user){status.textContent='غير متصلة — حفظ محلي';return;}blocked=false;connect(user);});
 document.getElementById('syncBackup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='just-girl-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 
-</script></body></html>
+</script>
+<script>
+// V41: Private reading pages and care-free summaries. Existing care records remain
+// untouched in state and Firestore, but are excluded from the active interface.
+function activeV41(){return state.tasks.filter(t=>t.kind!=='neutral'&&t.page!=='girl');}
+const zaadLessonsW19=[["الصلاة على وقتها", "﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا﴾ — «أي العمل أحب إلى الله؟ قال: الصلاة على وقتها»", "النساء: 103؛ صحيح البخاري: 527، صحيح مسلم: 85", "ابدأ بالصلاة في وقتها؛ فهي من أحب الأعمال إلى الله."], ["أذكار ما بعد الوضوء", "«ما منكم من أحد يتوضأ فيبلغ أو فيسبغ الوضوء ثم يقول: أشهد أن لا إله إلا الله وأن محمدًا عبد الله ورسوله إلا فتحت له أبواب الجنة الثمانية يدخل من أيها شاء»", "صحيح مسلم: 234", "أتم وضوءك وقل الشهادتين بعده؛ ذكر قصير له فضل عظيم."], ["أذكار ما بعد الصلاة", "الذكر: سبحان الله 33 مرة، والحمد لله 33 مرة، والله أكبر 33 مرة، ثم: «لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير». الفضل: «غُفِرَتْ خطاياه وإن كانت مثل زبد البحر»", "صحيح مسلم: 597", "لا تتعجل القيام بعد الصلاة؛ دقائق من الذكر قد تكون سببًا في مغفرة ذنوب كثيرة."], ["الدعاء والافتقار إلى الله", "﴿وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ﴾ — «الدعاء هو العبادة»", "غافر: 60؛ سنن أبي داود: 1479، والترمذي: 2969", "اسأل الله حاجتك بصدق، فالدعاء عبادة وقرب منه."], ["أذكار الصباح", "الذكر ثلاث مرات: «بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم». ورد في فضله أن من قاله ثلاث مرات لم يضره شيء، بإذن الله.", "سنن أبي داود: 5088؛ الترمذي: 3388، حديث عثمان بن عفان رضي الله عنه", "ابدأ صباحك بالاستعانة بالله، واستحضر أن الحفظ بيده سبحانه."], ["أذكار المساء", "الذكر: «أعوذ بكلمات الله التامات من شر ما خلق». قال ﷺ: «من نزل منزلًا ثم قال: أعوذ بكلمات الله التامات من شر ما خلق، لم يضره شيء حتى يرتحل من منزله ذلك».", "صحيح مسلم: 2708؛ وللذكر عند المساء روايات أخرى", "استعذ بالله في مسائك، واجعل قلبك متعلقًا بحفظه ورحمته."], ["قراءة القرآن", "«من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها»", "سنن الترمذي: 2910", "اقرأ كل يوم ولو قليلًا؛ لا تستصغر وردًا ثابتًا من كتاب الله."], ["قيام الليل", "«أفضل الصلاة بعد الفريضة صلاة الليل»", "صحيح مسلم: 1163", "ابدأ بركعتين خفيفتين، فقيام الليل فرصة عظيمة للخلوة بالله."], ["أذكار النوم", "«اللهم أسلمت نفسي إليك، ووجهت وجهي إليك، وفوضت أمري إليك، وألجأت ظهري إليك، رغبة ورهبة إليك، لا ملجأ ولا منجا منك إلا إليك، آمنت بكتابك الذي أنزلت، وبنبيك الذي أرسلت». ومن قاله ثم مات في ليلته مات على الفطرة.", "صحيح البخاري: 6315؛ صحيح مسلم: 2710", "اختم يومك بتفويض أمرك لله، ونم وقلبك مطمئن إلى رحمته."], ["صلاة السنن والرواتب", "«ما من عبد مسلم يصلي لله كل يوم ثنتي عشرة ركعة تطوعًا غير فريضة إلا بنى الله له بيتًا في الجنة»", "صحيح مسلم: 728", "اجعل للسنن الرواتب نصيبًا من يومك، واحتسب هذا الفضل العظيم."], ["بر الوالدين", "سُئل النبي ﷺ: «أي العمل أحب إلى الله؟» قال: «الصلاة على وقتها»، قيل: ثم أي؟ قال: «ثم بر الوالدين»", "صحيح البخاري: 527؛ صحيح مسلم: 85", "الكلمة الطيبة والخدمة والدعاء للوالدين من أبواب البر."], ["الاستغفار 100 مرة", "«إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة»", "صحيح البخاري: 6307", "جدّد توبتك واستغفارك، واجعل الاستغفار دافعًا للإصلاح."], ["الباقيات الصالحات", "«أحب الكلام إلى الله أربع: سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر»", "صحيح مسلم: 2137", "املأ وقتك بهذه الكلمات اليسيرة العظيمة."], ["الصلاة على النبي ﷺ 100 مرة", "«من صلى عليّ واحدة صلى الله عليه بها عشرًا»", "صحيح مسلم: 408", "اجعل لك وردًا يوميًا من الصلاة على النبي ﷺ."], ["قراءة سورة الكهف (أسبوعيًا)", "«من قرأ سورة الكهف في يوم الجمعة أضاء له من النور ما بين الجمعتين»", "رواه الحاكم والبيهقي؛ صححه بعض أهل العلم، واختلف في رفعه ووقفه", "خصص وقتًا يوم الجمعة لسورة الكهف وتدبر معانيها."], ["الصلاة على النبي ﷺ (الورد الأسبوعي)", "«إن من أفضل أيامكم يوم الجمعة، فأكثروا عليّ من الصلاة فيه»", "سنن أبي داود: 1047", "أضف 100 مرة يوم الجمعة فوق وردك اليومي المعتاد."], ["حضور أو سماع درس ديني", "«من يرد الله به خيرًا يفقهه في الدين»", "صحيح البخاري: 71؛ صحيح مسلم: 1037", "تعلم مسألة نافعة وحاول العمل بها؛ العلم طريق للخير."]];
+const zaadLessonsS19=[["مجاهدة الكذب", "الكذب تعمد الإخبار بخلاف الحقيقة.", "«وإن الكذب يهدي إلى الفجور، وإن الفجور يهدي إلى النار»", "صحيح البخاري: 6094؛ صحيح مسلم: 2607", "لا تجعل الكذبة مخرجًا سريعًا؛ تحرَّ الصدق ولو كان صعبًا، وبادر بتصحيح ما أخطأت فيه."], ["مجاهدة السب", "السب إيذاء الناس بالألفاظ الجارحة.", "«سباب المسلم فسوق»", "صحيح البخاري: 48؛ صحيح مسلم: 64", "توقف قليلًا عند الغضب واختر كلمة طيبة."], ["مجاهدة الغيبة", "الغيبة ذكرك شخصًا في غيابه بما يكره، ولو كان الكلام صحيحًا.", "﴿وَلَا يَغْتَبْ بَعْضُكُمْ بَعْضًا﴾", "الحجرات: 12", "لا تشارك في الغيبة، وحوّل الحديث بلطف."], ["مجاهدة الرياء", "الرياء أن يُقصد بالعبادة نظر الناس ومدحهم بدل الإخلاص لله.", "﴿فَلْيَعْمَلْ عَمَلًا صَالِحًا وَلَا يُشْرِكْ بِعِبَادَةِ رَبِّهِ أَحَدًا﴾", "الكهف: 110", "جدّد نيتك، ولا تترك العمل الصالح لمجرد الخوف من الرياء."], ["مجاهدة الكبر", "الكبر رد الحق واحتقار الناس.", "«الكبر بطر الحق وغمط الناس»", "صحيح مسلم: 91", "اقبل النصيحة واعترف بالخطأ عند اتضاحه."], ["مجاهدة العجب", "العجب اغترار الإنسان بنفسه أو بعمله ونسيانه فضل الله.", "﴿فَلَا تُزَكُّوا أَنْفُسَكُمْ هُوَ أَعْلَمُ بِمَنِ اتَّقَىٰ﴾", "النجم: 32", "اشكر الله على توفيقه وتذكر أن الفضل منه."], ["مجاهدة إطلاق البصر", "تعمد النظر إلى ما لا يجوز النظر إليه.", "﴿قُلْ لِلْمُؤْمِنِينَ يَغُضُّوا مِنْ أَبْصَارِهِمْ﴾", "النور: 30؛ وللنساء النور: 31", "اصرف بصرك عن المحرم وابتعد عن مصادر الفتنة."], ["مجاهدة سماع الغيبة", "الاستماع للغيبة مع الرضا بها أو المشاركة فيها.", "﴿وَإِذَا سَمِعُوا اللَّغْوَ أَعْرَضُوا عَنْهُ﴾", "القصص: 55", "انصح بلطف، أو غيّر الموضوع، أو ابتعد إن استطعت."], ["مجاهدة سماع الموسيقى", "جاهد نفسك على ترك الأغاني والمعازف.", "«ليكونن من أمتي أقوام يستحلون الحر والحرير والخمر والمعازف»", "صحيح البخاري: 5590", "اترك الأغاني واستبدلها بالقرآن وما ينفع قلبك، واستعن بالله على الثبات."], ["الالتزام بضوابط الاختلاط", "آداب التعامل بين الرجال والنساء بما يصون الحياء والحدود الشرعية؛ وليس كل تعامل بينهما محرمًا.", "﴿فَلَا تَخْضَعْنَ بِالْقَوْلِ فَيَطْمَعَ الَّذِي فِي قَلْبِهِ مَرَضٌ﴾", "الأحزاب: 32، والخطاب لنساء النبي ﷺ", "غض البصر، واجتناب الخلوة المحرمة، والالتزام بالاحترام والجدية في الحديث."]];
+// V22: Gender-sensitive educational messages. Quran and hadith quotations remain unchanged.
+const zaadLessonGender22={
+ 'ابدأ بالصلاة في وقتها؛ فهي من أحب الأعمال إلى الله.':'ابدئي بالصلاة في وقتها؛ فهي من أحب الأعمال إلى الله.',
+ 'أتم وضوءك وقل الشهادتين بعده؛ ذكر قصير له فضل عظيم.':'أتمّي وضوءك وقولي الشهادتين بعده؛ ذكر قصير له فضل عظيم.',
+ 'لا تتعجل القيام بعد الصلاة؛ دقائق من الذكر قد تكون سببًا في مغفرة ذنوب كثيرة.':'لا تتعجلي القيام بعد الصلاة؛ دقائق من الذكر قد تكون سببًا في مغفرة ذنوب كثيرة.',
+ 'اسأل الله حاجتك بصدق، فالدعاء عبادة وقرب منه.':'اسألي الله حاجتك بصدق، فالدعاء عبادة وقرب منه.',
+ 'ابدأ صباحك بالاستعانة بالله، واستحضر أن الحفظ بيده سبحانه.':'ابدئي صباحك بالاستعانة بالله، واستحضري أن الحفظ بيده سبحانه.',
+ 'استعذ بالله في مسائك، واجعل قلبك متعلقًا بحفظه ورحمته.':'استعيذي بالله في مسائك، واجعلي قلبك متعلقًا بحفظه ورحمته.',
+ 'اقرأ كل يوم ولو قليلًا؛ لا تستصغر وردًا ثابتًا من كتاب الله.':'اقرئي كل يوم ولو قليلًا؛ لا تستصغري وردًا ثابتًا من كتاب الله.',
+ 'ابدأ بركعتين خفيفتين، فقيام الليل فرصة عظيمة للخلوة بالله.':'ابدئي بركعتين خفيفتين، فقيام الليل فرصة عظيمة للخلوة بالله.',
+ 'اختم يومك بتفويض أمرك لله، ونم وقلبك مطمئن إلى رحمته.':'اختمي يومك بتفويض أمرك لله، ونامي وقلبك مطمئن إلى رحمته.',
+ 'اجعل للسنن الرواتب نصيبًا من يومك، واحتسب هذا الفضل العظيم.':'اجعلي للسنن الرواتب نصيبًا من يومك، واحتسبي هذا الفضل العظيم.',
+ 'جدّد توبتك واستغفارك، واجعل الاستغفار دافعًا للإصلاح.':'جدّدي توبتك واستغفارك، واجعلي الاستغفار دافعًا للإصلاح.',
+ 'املأ وقتك بهذه الكلمات اليسيرة العظيمة.':'املئي وقتك بهذه الكلمات اليسيرة العظيمة.',
+ 'اجعل لك وردًا يوميًا من الصلاة على النبي ﷺ.':'اجعلي لك وردًا يوميًا من الصلاة على النبي ﷺ.',
+ 'خصص وقتًا يوم الجمعة لسورة الكهف وتدبر معانيها.':'خصصي وقتًا يوم الجمعة لسورة الكهف وتدبري معانيها.',
+ 'أضف 100 مرة يوم الجمعة فوق وردك اليومي المعتاد.':'أضيفي 100 مرة يوم الجمعة فوق وردك اليومي المعتاد.',
+ 'تعلم مسألة نافعة وحاول العمل بها؛ العلم طريق للخير.':'تعلمي مسألة نافعة وحاولي العمل بها؛ العلم طريق للخير.',
+ 'لا تجعل الكذبة مخرجًا سريعًا؛ تحرَّ الصدق ولو كان صعبًا، وبادر بتصحيح ما أخطأت فيه.':'لا تجعلي الكذبة مخرجًا سريعًا؛ تحرّي الصدق ولو كان صعبًا، وبادري بتصحيح ما أخطأتِ فيه.',
+ 'توقف قليلًا عند الغضب واختر كلمة طيبة.':'توقفي قليلًا عند الغضب واختاري كلمة طيبة.',
+ 'لا تشارك في الغيبة، وحوّل الحديث بلطف.':'لا تشاركي في الغيبة، وحوّلي الحديث بلطف.',
+ 'جدّد نيتك، ولا تترك العمل الصالح لمجرد الخوف من الرياء.':'جدّدي نيتك، ولا تتركي العمل الصالح لمجرد الخوف من الرياء.',
+ 'اقبل النصيحة واعترف بالخطأ عند اتضاحه.':'اقبلي النصيحة واعترفي بالخطأ عند اتضاحه.',
+ 'اشكر الله على توفيقه وتذكر أن الفضل منه.':'اشكري الله على توفيقه وتذكري أن الفضل منه.',
+ 'اصرف بصرك عن المحرم وابتعد عن مصادر الفتنة.':'اصرفي بصرك عن المحرم وابتعدي عن مصادر الفتنة.',
+ 'انصح بلطف، أو غيّر الموضوع، أو ابتعد إن استطعت.':'انصحي بلطف، أو غيّري الموضوع، أو ابتعدي إن استطعتِ.',
+ 'اترك الأغاني واستبدلها بالقرآن وما ينفع قلبك، واستعن بالله على الثبات.':'اتركي الأغاني واستبدليها بالقرآن وما ينفع قلبك، واستعيني بالله على الثبات.',
+ 'غض البصر، واجتناب الخلوة المحرمة، والالتزام بالاحترام والجدية في الحديث.':'غض البصر، واجتناب الخلوة المحرمة، والالتزام بالاحترام والجدية في الحديث.'
+};
+function zaadGenderText22(s){return zaadLessonGender22[s]||s;}
+
+function zaadSafe19(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function zaadLessonPage19(which){
+ const heart=which==='heart',data=heart?zaadLessonsW19:zaadLessonsS19;
+ const title=heart?'زادُ القلوب':'حِصنُ القلب';
+ const desc=heart?'فضائل الطاعات والأذكار، بالترتيب الموجود في التطبيق.':'التعريف بالمجاهدة والتحذير من المعاصي بلطف، بالترتيب الموجود في التطبيق.';
+ const quote=heart?'﴿فَاسْتَبِقُوا الْخَيْرَاتِ﴾':'﴿إِنَّ اللَّهَ يُحِبُّ التَّوَّابِينَ﴾';
+ const source=heart?'البقرة: 148':'البقرة: 222';
+ const cards=data.map((x,i)=>{
+ const [name,detail,verse,ref,tip]=heart?[x[0],'',x[1],x[2],x[3]]:x;
+ return `<details class="zaad-learn-item ${heart?'':'guard'}" ${i===0?'open':''}><summary><span>${zaadSafe19(name)} <span class="zaad-learn-tag">${i+1}</span></span></summary><div class="zaad-learn-body">${detail?`<p>${zaadSafe19(detail)}</p>`:''}<div class="zaad-learn-quote">${zaadSafe19(verse)}</div><p class="zaad-learn-ref">${zaadSafe19(ref)}</p><div class="zaad-learn-tip">${heart?'خطوة عملية':'كيف أجاهد نفسي؟'}: ${zaadSafe19(zaadGenderText22(tip))}</div></div></details>`;
+ }).join('');
+ const end=heart?(true?'كل طاعة صغيرة تُداومين عليها باب خير، ولا تجعلي التعثر سببًا لترك العمل.':'كل طاعة صغيرة تُداوم عليها باب خير، ولا تجعل التعثر سببًا لترك العمل.'):(true?'إذا أخطأتِ، فبادري بالتوبة والاستغفار وإصلاح ما استطعتِ، ولا تيأسي من رحمة الله.':'إذا أخطأت، فبادر بالتوبة والاستغفار وإصلاح ما استطعت، ولا تيأس من رحمة الله.');
+ return `<div class="zaad-learn-intro ${heart?'':'guard'}"><h2 style="margin:0 0 8px">${title}</h2><p>${desc}</p><strong>${quote}</strong><div class="zaad-learn-ref">${source}</div></div><div class="zaad-learn-list">${cards}</div><div class="card" style="margin-top:16px;line-height:1.9">${end}<p class="muted">المحتوى للتذكير والتعلم، ولا يضيف تقييمات أو Credits.</p></div>`;
+}
+
+const privateRenderV41=render;
+render=function(){
+ if(page==='girl'||page==='caregpa')page='dashboard';
+ if(page==='heart'||page==='guard'){
+  document.documentElement.lang='ar';document.documentElement.dir='rtl';
+  document.getElementById('pageTitle').textContent=pages[page][0];
+  document.getElementById('pageSub').textContent=pages[page][1];
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  document.getElementById('view').innerHTML=zaadLessonPage19(page);
+  document.getElementById('themeBtn').style.display='none';
+  document.getElementById('addBtn').style.display='none';
+  return;
+ }
+ privateRenderV41();
+};
+document.getElementById('nav').addEventListener('click',function(e){
+ const b=e.target.closest('button[data-page]');
+ if(!b||!['heart','guard'].includes(b.dataset.page))return;
+ e.stopImmediatePropagation();page=b.dataset.page;render();
+},true);
+render();
+</script>
+<style>
+#certificateHub{direction:rtl}.cert-controls{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.cert-controls select,.cert-controls input{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);max-width:100%}.cert-frame{--cert-accent:#b68b34;--cert-theme:#b36c92;background:#fffdf8;color:#34323a;border:7px double var(--cert-accent);border-radius:18px;padding:clamp(18px,4vw,40px);text-align:center;max-width:780px;margin:15px auto;position:relative;overflow:hidden}.cert-frame:before,.cert-frame:after{content:'❖';position:absolute;font-size:28px;color:var(--cert-accent);opacity:.6;top:12px}.cert-frame:before{right:16px}.cert-frame:after{left:16px}.cert-frame h2{color:var(--cert-accent);font-size:clamp(23px,4vw,34px);margin:12px 0}.cert-frame .cert-person{color:var(--cert-theme);font-size:clamp(24px,5vw,36px);font-weight:800;overflow-wrap:anywhere;margin:15px 0}.cert-frame .cert-score{color:var(--cert-accent);font-size:30px;font-weight:900}.cert-frame p{line-height:2}.cert-frame .cert-dua{background:#fff;border-radius:12px;padding:13px;margin:14px 0}.cert-controls .btn{min-height:40px}#certificateHub .cert-note{font-size:13px;color:var(--muted)}
+@media print{body *{visibility:hidden!important}#certificateHub .cert-frame,#certificateHub .cert-frame *{visibility:visible!important}#certificateHub .cert-frame{position:absolute;inset:0;margin:0;width:100%;max-width:none;min-height:90vh;box-shadow:none} @page{size:landscape;margin:10mm}}
+</style>
+<script>
+(function(){
+const PRIVATE_CERT=true;
+const PROFILE_KEY=PRIVATE_CERT?'justGirlCertificateNameV42':'zaadCertificateNameV23';
+const PERIOD_NAMES={month:'شهادة الإنجاز الشهري',quarter:'شهادة التميز الربع سنوي',half:'شهادة المثابرة النصف سنوية',year:'شهادة الحصاد السنوي'};
+const PERIOD_DUAS={month:'اللهم أعنّا على دوام الطاعة، ولا تجعل ما مضى من الخير آخر عهدنا به.',quarter:'نسأل الله أن يرزقنا الثبات، وأن يجعل الاستمرار في طاعته أحب إلينا من الانقطاع عنها.',half:'اللهم كما أعنتنا فيما مضى، فأعنّا فيما بقي، ولا تكلنا إلى أنفسنا طرفة عين.',year:'اللهم تقبّل منا ما كان صالحًا، واغفر لنا تقصيرنا، وارزقنا عامًا جديدًا من الإخلاص والثبات.'};
+const LEVELS=[{min:4,name:'الماسية',color:'#4c91ab'},{min:3.8,name:'الذهبية',color:'#ae842c'},{min:3.6,name:'الفضية',color:'#7b8796'},{min:3.4,name:'البرونزية',color:'#a66c48'}];
+const htmlEscape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getName(){return localStorage.getItem(PROFILE_KEY)||''}
+function certTasks(){return PRIVATE_CERT?categoryTasks('good').concat(categoryTasks('avoid')):state.tasks.filter(t=>t.kind==='good'||t.kind==='avoid')}
+function certRange(){return periodRange()}
+function certGender(){return PRIVATE_CERT?'women':(state.zaad&&state.zaad.mode==='boys'?'men':'women')}
+function certScore(s,e){let tasks=certTasks(),a=calcGpa(tasks,s,e);if(!a||!a.credits||!Number.isFinite(a.gpa))return null;return Math.min(4,Math.max(0,Math.round((a.gpa+Number.EPSILON)*100)/100));}
+function certStatus(s,e){let today=new Date();today.setHours(0,0,0,0);if(e>=today)return 'الفترة لم تكتمل بعد';if(!certTasks().some(t=>{try{return taskPeriodPct(t,s,e)!==null}catch(_){return false}}))return 'لا توجد تقييمات كافية لهذه الفترة';return ''}
+function certSvg(level,score,name,period,label,gender){const c=level.color,accent=gender==='men'?'#2563eb':'#a65c82',bg=gender==='men'?'#edf5ff':'#fff2f8';let safe=htmlEscape;let title=PERIOD_NAMES[period];let dua=PERIOD_DUAS[period];let salutation=gender==='men'?'نسأل الله أن يثبتك على طاعته، ويعينك على ذكره وشكره وحسن عبادته.':'نسأل الله أن يثبتكِ على طاعته، ويعينكِ على ذكره وشكره وحسن عبادته.';return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="850" viewBox="0 0 1200 850"><rect width="1200" height="850" fill="${bg}"/><rect x="32" y="32" width="1136" height="786" rx="20" fill="#fffdf9" stroke="${c}" stroke-width="10"/><rect x="49" y="49" width="1102" height="752" rx="12" fill="none" stroke="${c}" stroke-width="2"/><g text-anchor="middle" direction="rtl" font-family="Arial, sans-serif"><text x="600" y="130" font-size="42" fill="${accent}" font-weight="bold">زَاد | ZAAD</text><text x="600" y="210" font-size="46" fill="${c}" font-weight="bold">${safe(title)}</text><text x="600" y="275" font-size="25" fill="#56545b">${safe(label)}</text><text x="600" y="338" font-size="25" fill="#56545b">تُمنح إلى</text><text x="600" y="400" font-size="49" fill="${accent}" font-weight="bold">${safe(name)}</text><text x="600" y="467" font-size="30" fill="${c}">الشهادة ${safe(level.name)}</text><text x="600" y="523" font-size="43" fill="${c}" font-weight="bold">${score.toFixed(2)} / 4.00</text><text x="600" y="575" font-size="23" fill="#41424a">تقديرًا للمثابرة في متابعة الطاعات ومجاهدة النفس</text><text x="600" y="629" font-size="22" fill="${accent}">${safe(salutation)}</text><text x="600" y="678" font-size="20" fill="#41424a">${safe(dua)}</text><text x="600" y="742" font-size="17" fill="#62626a">شهادة تشجيعية للمحاسبة الشخصية، وليست حكمًا على قبول الأعمال</text></g></svg>`}
+function certPage(){let range=certRange(),status=certStatus(range.start,range.end),score=status?null:certScore(range.start,range.end),level=score===null?null:LEVELS.find(x=>score>=x.min),gender=certGender(),accent=gender==='men'?'#2563eb':'#a65c82',name=getName();let el=document.getElementById('view');let canIssue=!status&&!!level&&!!name.trim();let message=status||(!name.trim()?'اكتب الاسم الذي سيظهر على الشهادة':!level?'النتيجة أقل من 3.40؛ استمر في السعي والمجاهدة.':'');el.innerHTML=`<div id="certificateHub"><div class="card"><h3>إنجازاتي · شهادات التقدير</h3><p class="cert-note">الشهادات تصدر للفترات المكتملة فقط، وفق GPA الإجمالي الموزون بعد تقريبه إلى منزلتين عشريتين.</p><label for="certName">الاسم على الشهادة</label><div class="cert-controls"><input id="certName" maxlength="75" placeholder="اكتب اسمك" value="${htmlEscape(name)}"/><button class="btn" id="certSave">حفظ الاسم</button></div><div id="certPeriods">${periodControls()}</div><div class="cert-controls"><button class="btn" id="certPrev">الفترة السابقة</button><button class="btn" id="certNext">الفترة التالية</button></div><p><strong>${htmlEscape(range.label)}</strong> · ${score===null?'—':score.toFixed(2)+' / 4.00'}</p>${message?`<div class="note">${htmlEscape(message)}</div>`:''}${canIssue?`<div class="cert-frame" style="--cert-accent:${level.color};--cert-theme:${accent}"><div style="font-size:26px;color:${accent}">زَاد | ZAAD</div><h2>${PERIOD_NAMES[gpaPeriod]}</h2><p>${htmlEscape(range.label)}</p><p>تُمنح إلى</p><div class="cert-person">${htmlEscape(name)}</div><h3 style="color:${level.color}">الشهادة ${level.name}</h3><div class="cert-score">${score.toFixed(2)} / 4.00</div><p>تقديرًا للمثابرة في متابعة الطاعات ومجاهدة النفس والسعي إلى الاستقامة.</p><div class="cert-dua">${gender==='men'?'نسأل الله أن يثبتك على طاعته':'نسأل الله أن يثبتكِ على طاعته'}، ويعينك على ذكره وشكره وحسن عبادته.<br>${PERIOD_DUAS[gpaPeriod]}<br>اللهم لا تكلنا إلى أنفسنا طرفة عين، وارزقنا الإخلاص والقبول.</div><small>شهادة تشجيعية للمحاسبة الشخصية، وليست حكمًا على قبول الأعمال.</small></div><div class="cert-controls"><button class="btn primary" id="certDownload">حفظ الشهادة كصورة SVG</button><button class="btn" id="certPrint">طباعة / حفظ PDF</button></div>`:''}</div></div>`;
+ document.getElementById('certSave').onclick=()=>{localStorage.setItem(PROFILE_KEY,document.getElementById('certName').value.trim());certPage()};
+ document.getElementById('certPrev').onclick=()=>certMove(-1);document.getElementById('certNext').onclick=()=>certMove(1);
+ if(canIssue){document.getElementById('certDownload').onclick=()=>{let svg=certSvg(level,score,name,gpaPeriod,range.label,gender),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='ZAAD-certificate-'+gpaPeriod+'-'+range.start.getFullYear()+'.svg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)};document.getElementById('certPrint').onclick=()=>window.print()}
+}
+function certMove(delta){if(gpaPeriod==='month'){let d=new Date(year,month+delta,1);if(d.getFullYear()<2026)return;year=d.getFullYear();month=d.getMonth()}else if(gpaPeriod==='quarter'){let n=year*4+gpaQuarter+delta;if(n<2026*4)return;year=Math.floor(n/4);gpaQuarter=n%4}else if(gpaPeriod==='half'){let n=year*2+(gpaQuarter<2?0:1)+delta;if(n<2026*2)return;year=Math.floor(n/2);gpaQuarter=n%2?2:0}else year=Math.max(2026,year+delta);certPage()}
+const nav=document.getElementById('nav');let b=document.createElement('button');b.type='button';b.dataset.page='certificates';b.textContent='🏅 إنجازاتي';nav.appendChild(b);
+let previousRender=render;render=function(){if(page==='certificates'){document.getElementById('pageTitle').textContent='إنجازاتي';document.getElementById('pageSub').textContent='شهادات تقدير تشجيعية للمثابرة';document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.getElementById('addBtn').style.display='none';if(document.getElementById('themeBtn'))document.getElementById('themeBtn').style.display='none';if(document.getElementById('modeSwitch16'))document.getElementById('modeSwitch16').hidden=true;certPage();return}previousRender()};
+nav.addEventListener('click',function(e){let x=e.target.closest('[data-page="certificates"]');if(x){page='certificates';render()}});
+})();
+</script>
+</body></html>
