@@ -616,4 +616,38 @@ let previousRender=render;render=function(){if(page==='certificates'){document.g
 nav.addEventListener('click',function(e){let x=e.target.closest('[data-page="certificates"]');if(x){page='certificates';render()}});
 })();
 </script>
+
+<style id="zaad-lessons-rtl-v45">
+/* V45: enforce RTL layout for the two educational pages */
+#view .zaad-learn-intro,
+#view .zaad-learn-list,
+#view .zaad-learn-item,
+#view .zaad-learn-item summary,
+#view .zaad-learn-body,
+#view .zaad-learn-quote,
+#view .zaad-learn-ref,
+#view .zaad-learn-tip,
+#view .zaad-learn-intro *,
+#view .zaad-learn-body *,
+#view .zaad-learn-tip,
+#view .zaad-learn-list + .card {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: plaintext;
+}
+#view .zaad-learn-item summary {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  text-align: right !important;
+}
+#view .zaad-learn-item summary > span { order: 1; }
+#view .zaad-learn-item summary::before { order: 2; margin-inline-start: 12px; margin-inline-end: 0; }
+#view .zaad-learn-body { line-height: 2 !important; }
+#view .zaad-learn-quote,
+#view .zaad-learn-tip { border-radius: 12px; }
+#view .zaad-learn-ref { display: block; }
+</style>
+
 </body></html>
