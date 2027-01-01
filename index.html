@@ -225,6 +225,11 @@ function chooseDate(v){if(!v)return;let d=new Date(v+'T00:00:00');if(!Number.isF
 function moveDay(n){let d=new Date(selectedDate);d.setDate(d.getDate()+n);chooseDate(iso(d))}
 function dateBar(){return `<div class="card toolbar"><button class="btn" onclick="moveDay(-1)">السابق</button><input type="date" min="2026-01-01" value="${iso(selectedDate)}" max="${iso(new Date())}" onchange="chooseDate(this.value)"><button class="btn" onclick="moveDay(1)" ${iso(selectedDate)>=iso(new Date())?'disabled':''}>التالي</button><button class="btn soft" onclick="chooseDate(iso(new Date()))">اليوم</button><strong>${selectedDate.toLocaleDateString('ar-EG',{weekday:'long'})}</strong></div>`}
 for(const t of state.tasks)if(t.id==='s1'&&t.children)t.children.forEach((c,i)=>c.name=sunnahNames[i]);
+function isFridayDate(y,m,d){return new Date(y,m,d).getDay()===5;}
+function fridayChoice(y=year,m=month,d=selectedDay){return state.checks['friday_prayer_'+y+'_'+m+'_'+d]==='jumuah'?'jumuah':'dhuhr';}
+function sunnahEligible(t,c,y,m,d){return !(t.id==='s1'&&isFridayDate(y,m,d)&&fridayChoice(y,m,d)==='jumuah'&&['pair2','pair3','pair4'].includes(c.id));}
+function fridaySelector(){if(!isFridayDate(year,month,selectedDay))return '';const choice=fridayChoice();return `<div class="worship-unit" style="margin:8px 0 14px"><strong>صلاة الجمعة أو الظهر</strong><div class="rating-options"><label class="prayer-check"><input type="radio" name="fridayPrayer" ${choice==='jumuah'?'checked':''} onchange="setFridayChoice('jumuah')"> صليت الجمعة</label><label class="prayer-check"><input type="radio" name="fridayPrayer" ${choice==='dhuhr'?'checked':''} onchange="setFridayChoice('dhuhr')"> صليت الظهر</label></div><small>عند اختيار الجمعة تُستثنى ركعتا الظهر القبلية الأولى والثانية والبعدية من التقييم.</small></div>`;}
+function setFridayChoice(v){if(!isFridayDate(year,month,selectedDay)||!['jumuah','dhuhr'].includes(v))return;state.checks['friday_prayer_'+year+'_'+month+'_'+selectedDay]=v;save();render();}
 function childDone(t,child,y=year,m=month,d=selectedDay){return !!state.checks[key(t.id+'_'+child.id,y,m,d)]}
 function monthlyChildDone(t,child,y=year,m=month){return !!state.checks[`month_${t.id}_${child.id}_${y}_${m}`]}
 function isDone(t,y=year,m=month,d=selectedDay){return !excused(t,y,m,d)&&dailyScore(t,y,m,d)===1;}
@@ -271,7 +276,7 @@ function worshipButtons(t,c){const v=worshipValue(t,c);if(['z4a','z4b'].includes
 function worshipRow(t){return `<div class="task struggle"><div class="taskname">${esc(t.name)}<small>${t.credits} Credits · اختاري تقييمًا واحدًا لكل عبادة</small>${t.children?`<div class="worship-grid">${t.children.map(c=>`<div class="worship-unit"><strong>${esc(c.name)}</strong>${worshipButtons(t,c)}</div>`).join('')}</div>`:worshipButtons(t,null)}<small>تقييم اليوم: ${Math.round(dailyScore(t)*100)}%</small></div></div>`;}
 
 function dailyScore(t,y=year,m=month,d=selectedDay){let rv=state.ratings[key(t.id,y,m,d)];if(typeof rv==='string'&&rv.startsWith('ratio:'))return Number(rv.slice(6));
- if(t.children){let cs=t.children.filter(c=>!unitExcused(t,c,y,m,d));return cs.length?cs.reduce((a,c)=>a+(worshipOptions[t.id]?worshipScore(t,c,y,m,d):Number(childDone(t,c,y,m,d))),0)/cs.length:0;}if(worshipOptions[t.id])return worshipScore(t,null,y,m,d);
+ if(t.children){let cs=t.children.filter(c=>!unitExcused(t,c,y,m,d)&&sunnahEligible(t,c,y,m,d));return cs.length?cs.reduce((a,c)=>a+(worshipOptions[t.id]?worshipScore(t,c,y,m,d):Number(childDone(t,c,y,m,d))),0)/cs.length:0;}if(worshipOptions[t.id])return worshipScore(t,null,y,m,d);
  if(t.id==='z3')return duaOptions.find(x=>x[0]===duaValue(y,m,d))?.[2]||0;
  if(t.id==='z12'&&ratingValue(t,y,m,d).startsWith('ratio:'))return Math.max(0,Math.min(1,Number(ratingValue(t,y,m,d).slice(6))||0));
  if(t.kind==='avoid'&&!t.children)return ratingOptions.find(x=>x[0]===ratingValue(t,y,m,d))?.[2]||0;
@@ -347,7 +352,7 @@ function rawTaskPeriodPct(t,start,end){if(t.start){let a=new Date(t.start+'T00:0
  let done=0,total=0;
  for(let d=new Date(start);d<=end&&iso(d)<=iso(new Date());d.setDate(d.getDate()+1)){
   if(excused(t,d.getFullYear(),d.getMonth(),d.getDate()))continue;
-  if(t.children){for(const c of t.children){if(unitExcused(t,c,d.getFullYear(),d.getMonth(),d.getDate()))continue;total++;done+=worshipOptions[t.id]?worshipScore(t,c,d.getFullYear(),d.getMonth(),d.getDate()):(childDone(t,c,d.getFullYear(),d.getMonth(),d.getDate())?1:0);}}
+  if(t.children){for(const c of t.children){if(unitExcused(t,c,d.getFullYear(),d.getMonth(),d.getDate())||!sunnahEligible(t,c,d.getFullYear(),d.getMonth(),d.getDate()))continue;total++;done+=worshipOptions[t.id]?worshipScore(t,c,d.getFullYear(),d.getMonth(),d.getDate()):(childDone(t,c,d.getFullYear(),d.getMonth(),d.getDate())?1:0);}}
   else {total++;done+=dailyScore(t,d.getFullYear(),d.getMonth(),d.getDate());}
  }
  return total?done/total*100:null;
@@ -388,11 +393,11 @@ state.weeklyStart=state.weeklyStart||iso(new Date());state.weekly=state.weekly||
 for(const [id,name] of weeklyDefs)if(!state.tasks.some(t=>t.id===id))state.tasks.push({id,name,page:'zaka',kind:'good',freq:'weekly',credits:3,start:state.weeklyStart});save();
 for(const t of state.tasks)if(t.freq==='weekly'&&!t.start)t.start=state.weeklyStart;
 function weekStart(d){let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+1)%7));return x}
-function weekTarget(d){let a=new Date(state.weeklyStart+'T00:00:00');return 100*Math.max(1,1+(d.getFullYear()-a.getFullYear())*12+d.getMonth()-a.getMonth())}
+function weekTarget(d){return 100}
 function weeksIn(start,end,t){let out=[],first=weekStart(new Date((t?.start||state.weeklyStart)+'T00:00:00'));for(let d=weekStart(start);d<=end&&d<=new Date();d.setDate(d.getDate()+7)){if(d<first)continue;let anchor=new Date(d);anchor.setDate(anchor.getDate()+6);if(anchor<start||anchor>end)continue;out.push(new Date(d))}return out}
 function weeklyScore(t,d){let v=Number(state.weekly[t.id+'_'+iso(d)]||0);return Math.min(1,v/(t.id==='wkSalat'?weekTarget(d):(t.repeat||1)))}
 function setWeek(id,v){state.weekly[id+'_'+iso(weekStart(selectedDate))]=Math.max(0,Number(v)||0);save();render()}
-function weeklyPanel(p){let ts=pageTasks(p).filter(t=>t.freq==='weekly');if(!ts.length)return '';let d=weekStart(selectedDate),end=new Date(d);end.setDate(end.getDate()+6);return `<div class="card" style="margin-top:16px"><h3>المهام الأسبوعية 🌿</h3><p class="muted">من ${iso(d)} إلى ${iso(end)} · السبت إلى الجمعة</p>${ts.map(t=>{let v=state.weekly[t.id+'_'+iso(d)]||0;return `<div class="task"><div class="taskname">${esc(t.name)}<small>${t.credits} Credits · ${Math.round(weeklyScore(t,d)*100)}%</small>${t.id==='wkSalat'?`<div class="toolbar"><input type="number" min="0" value="${v}" onchange="setWeek('${t.id}',this.value)" aria-label="عدد المرات"><span>من ${weekTarget(d)} مرة</span><button class="btn soft" onclick="setWeek('${t.id}',${v+100})">+100</button></div>`:(t.repeat||1)>1?`<div class="toolbar"><input type="number" min="0" max="${t.repeat}" step="${t.kind==='avoid'?'0.5':'1'}" value="${v}" onchange="setWeek('${t.id}',Math.min(${t.repeat},Number(this.value)))"><span>من ${t.repeat} مرة</span></div>`:t.kind==='avoid'?`<div class="rating-options">${ratingOptions.filter(x=>x[0]!=='try').map(([id,label,score])=>`<button class="rating ${id} ${v===score?'selected':''}" onclick="setWeek('${t.id}',${score})">${label} · ${score*100}%</button>`).join('')}</div>`:`<label><input type="checkbox" ${v?'checked':''} onchange="setWeek('${t.id}',this.checked?1:0)"> تم الإنجاز</label>`}</div></div>`}).join('')}</div>`}
+function weeklyPanel(p){let ts=pageTasks(p).filter(t=>t.freq==='weekly');if(!ts.length)return '';let d=weekStart(selectedDate),end=new Date(d);end.setDate(end.getDate()+6);return `<div class="card" style="margin-top:16px"><h3>المهام الأسبوعية 🌿</h3><p class="muted">من ${iso(d)} إلى ${iso(end)} · السبت إلى الجمعة</p>${ts.map(t=>{let v=state.weekly[t.id+'_'+iso(d)]||0;return `<div class="task"><div class="taskname">${esc(t.name)}<small>${t.credits} Credits · ${Math.round(weeklyScore(t,d)*100)}%</small>${t.id==='wkSalat'?`<div class="note">100 مرة إضافية يوم الجمعة، بخلاف الورد اليومي (100 + 100).</div><label class="prayer-check"><input type="checkbox" ${Number(v)>=100?'checked':''} onchange="setWeek('${t.id}',this.checked?100:0)"> تم الإنجاز</label>`:(t.repeat||1)>1?`<div class="toolbar"><input type="number" min="0" max="${t.repeat}" step="${t.kind==='avoid'?'0.5':'1'}" value="${v}" onchange="setWeek('${t.id}',Math.min(${t.repeat},Number(this.value)))"><span>من ${t.repeat} مرة</span></div>`:t.kind==='avoid'?`<div class="rating-options">${ratingOptions.filter(x=>x[0]!=='try').map(([id,label,score])=>`<button class="rating ${id} ${v===score?'selected':''}" onclick="setWeek('${t.id}',${score})">${label} · ${score*100}%</button>`).join('')}</div>`:`<label><input type="checkbox" ${v?'checked':''} onchange="setWeek('${t.id}',this.checked?1:0)"> تم الإنجاز</label>`}</div></div>`}).join('')}</div>`}
 const birrOptions=['مساعدة في أعمال المنزل','جبر خاطر','صبر على أذى وكظم الغيظ','أخرى'];
 function birrRow(t){let k=key('s2',year,month,selectedDay),v=state.birr[k]||{items:[],other:''};return `<div class="task"><div class="taskname">بر الوالدين 🤍<small>اختاري صورة أو أكثر من البر · ${t.credits} Credits</small><div class="toolbar"><select id="birrSelect"><option value="">اختاري نوع البر</option>${birrOptions.map((x,i)=>`<option value="${i}">${x}</option>`).join('')}</select><button class="btn soft" onclick="addBirr()">إضافة</button></div>${v.items.map(i=>`<div class="note">${birrOptions[i]} <button class="btn" onclick="removeBirr(${i})">×</button></div>`).join('')}${v.items.includes(3)?`<textarea id="birrOther" placeholder="اكتبي نوع البر" onchange="saveBirrOther(this.value)">${esc(v.other)}</textarea>`:''}<small>${state.checks[k]?'100%':'لم تُقيّم'}</small><button class="btn" onclick="clearBirr()">إلغاء التقييم</button></div></div>`}
 function birrEdit(fn){let k=key('s2',year,month,selectedDay),v=state.birr[k]||{items:[],other:''};fn(v);state.birr[k]=v;state.checks[k]=v.items.some(i=>i!==3)||v.items.includes(3)&&!!v.other.trim();save();render()}
@@ -558,10 +563,10 @@ function zaadLessonPage19(which){
  const source=heart?'البقرة: 148':'البقرة: 222';
  const cards=data.map((x,i)=>{
  const [name,detail,verse,ref,tip]=heart?[x[0],'',x[1],x[2],x[3]]:x;
- return `<details class="zaad-learn-item ${heart?'':'guard'}" ><summary><span>${zaadSafe19(name)} <span class="zaad-learn-tag">${i+1}</span></span></summary><div class="zaad-learn-body">${detail?`<p>${zaadSafe19(detail)}</p>`:''}<div class="zaad-learn-quote">${zaadSafe19(verse)}</div><p class="zaad-learn-ref">${zaadSafe19(ref)}</p><div class="zaad-learn-tip">${heart?'خطوة عملية':'كيف أجاهد نفسي؟'}: ${zaadSafe19(zaadGenderText22(tip))}</div></div></details>`;
+ return `<details class="zaad-learn-item ${heart?'':'guard'}" ${i===0?'open':''}><summary><span>${zaadSafe19(name)} <span class="zaad-learn-tag">${i+1}</span></span></summary><div class="zaad-learn-body">${detail?`<p>${zaadSafe19(detail)}</p>`:''}<div class="zaad-learn-quote">${zaadSafe19(verse)}</div><p class="zaad-learn-ref">${zaadSafe19(ref)}</p><div class="zaad-learn-tip">${heart?'خطوة عملية':'كيف أجاهد نفسي؟'}: ${zaadSafe19(zaadGenderText22(tip))}</div></div></details>`;
  }).join('');
  const end=heart?(true?'كل طاعة صغيرة تُداومين عليها باب خير، ولا تجعلي التعثر سببًا لترك العمل.':'كل طاعة صغيرة تُداوم عليها باب خير، ولا تجعل التعثر سببًا لترك العمل.'):(true?'إذا أخطأتِ، فبادري بالتوبة والاستغفار وإصلاح ما استطعتِ، ولا تيأسي من رحمة الله.':'إذا أخطأت، فبادر بالتوبة والاستغفار وإصلاح ما استطعت، ولا تيأس من رحمة الله.');
- return `<div dir="rtl" class="zaad-learn-intro ${heart?'':'guard'}"><h2 style="margin:0 0 8px">${title}</h2><p>${desc}</p><strong>${quote}</strong><div class="zaad-learn-ref">${source}</div></div><div dir="rtl" class="zaad-learn-list">${cards}</div><div class="card" style="margin-top:16px;line-height:1.9">${end}<p class="muted">المحتوى للتذكير والتعلم، ولا يضيف تقييمات أو Credits.</p></div>`;
+ return `<div class="zaad-learn-intro ${heart?'':'guard'}"><h2 style="margin:0 0 8px">${title}</h2><p>${desc}</p><strong>${quote}</strong><div class="zaad-learn-ref">${source}</div></div><div class="zaad-learn-list">${cards}</div><div class="card" style="margin-top:16px;line-height:1.9">${end}<p class="muted">المحتوى للتذكير والتعلم، ولا يضيف تقييمات أو Credits.</p></div>`;
 }
 
 const privateRenderV41=render;
@@ -648,38 +653,20 @@ nav.addEventListener('click',function(e){let x=e.target.closest('[data-page="cer
 #view .zaad-learn-quote,
 #view .zaad-learn-tip { border-radius: 12px; }
 #view .zaad-learn-ref { display: block; }
-
-/* V46: explicit right-to-left layout for educational pages */
-#view .zaad-learn-intro,#view .zaad-learn-list,#view .zaad-learn-item,#view .zaad-learn-body,#view .zaad-learn-tip,#view .zaad-learn-ref,#view .zaad-learn-quote{direction:rtl!important;text-align:right!important;}
-#view .zaad-learn-item summary{direction:rtl!important;flex-direction:row!important;justify-content:space-between!important;text-align:right!important;display:flex!important;}
-#view .zaad-learn-item summary>span{margin:0!important;margin-inline-start:0!important;flex:1;text-align:right!important;}
-#view .zaad-learn-item summary::before{order:2;flex:0 0 auto;margin-inline-start:12px;}
-#view .zaad-learn-body p,#view .zaad-learn-intro p,#view .zaad-learn-intro h2{direction:rtl!important;text-align:right!important;}
-
-/* V47: educational accordion headers: title right, toggle left */
-#view .zaad-learn-list .zaad-learn-item > summary {
-  display: grid !important;
-  grid-template-columns: minmax(0,1fr) auto !important;
-  direction: rtl !important;
-  align-items: center !important;
-  gap: 12px !important;
-  text-align: right !important;
-}
-#view .zaad-learn-list .zaad-learn-item > summary > span {
-  grid-column: 1 !important;
-  grid-row: 1 !important;
-  order: unset !important;
-  justify-self: stretch !important;
-  text-align: right !important;
-  min-width: 0 !important;
-}
-#view .zaad-learn-list .zaad-learn-item > summary::before {
-  grid-column: 2 !important;
-  grid-row: 1 !important;
-  order: unset !important;
-  margin: 0 !important;
-  justify-self: end !important;
-}
 </style>
 
+<script>
+(function(){
+ const previous=taskRow;
+ taskRow=function(t){
+  if(t.id!=='s1')return previous(t);
+  const original=previous(t);
+  if(!isFridayDate(year,month,selectedDay))return original;
+  const eligible=t.children.filter(c=>sunnahEligible(t,c,year,month,selectedDay));
+  // Replace the sunnah task HTML only, preserving the six individual two-rakat choices.
+  const details=eligible.map(c=>`<label class="prayer-check"><input type="checkbox" ${childDone(t,c)?'checked':''} onchange="markChildById('s1','${c.id}',${selectedDay})">${esc(c.name)}</label>`).join('');
+  return `<div class="task"><div class="taskname">${esc(t.name)}<small>${t.credits} Credits</small>${fridaySelector()}<div class="prayer-checks">${details}</div><small>تقييم اليوم: ${Math.round(dailyScore(t)*100)}%</small></div></div>`;
+ };
+})();
+</script>
 </body></html>
